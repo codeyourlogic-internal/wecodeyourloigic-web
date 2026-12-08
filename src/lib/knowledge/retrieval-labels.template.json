@@ -1,0 +1,15 @@
+{
+  "instructions": "This file is a template. relevantChunkIds is empty on purpose, so these questions are unlabeled and must not be scored as retrieval failures. Query the company-knowledge namespace, copy the chunk ids that actually answer each question into relevantChunkIds, then run RETRIEVAL_EVAL=1 npx tsx scripts/evaluate-retrieval.ts. The script prints ranked ids and does not call the chat model.",
+  "cases": [
+    {
+      "id": "example-services",
+      "question": "What services do you provide?",
+      "relevantChunkIds": []
+    },
+    {
+      "id": "example-contact",
+      "question": "How can I reach your team?",
+      "relevantChunkIds": []
+    }
+  ]
+}

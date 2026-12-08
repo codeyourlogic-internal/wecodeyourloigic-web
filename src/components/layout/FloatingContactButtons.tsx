@@ -11,9 +11,16 @@ export function FloatingContactButtons() {
 
   return (
     <div
-      className="fixed bottom-5 right-4 z-50 flex flex-col items-center gap-3 sm:bottom-6 sm:right-6"
+      className="fixed bottom-20 right-4 z-50 flex flex-col items-center gap-3 sm:bottom-[5.25rem] sm:right-6"
       aria-label={t("common.floatingContact")}
     >
+      <a
+        href={phoneHref}
+        aria-label={t("contact.form.callUs")}
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)] transition-transform hover:scale-105 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2"
+      >
+        <Phone className="h-5 w-5" strokeWidth={2.25} />
+      </a>
       <a
         href={companyInfo.whatsapp.url}
         target="_blank"
@@ -22,13 +29,6 @@ export function FloatingContactButtons() {
         className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_14px_rgba(37,211,102,0.45)] transition-transform hover:scale-105 hover:bg-[#1ebe57] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/70 focus-visible:ring-offset-2"
       >
         <WhatsAppIcon className="h-6 w-6" />
-      </a>
-      <a
-        href={phoneHref}
-        aria-label={t("contact.form.callUs")}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)] transition-transform hover:scale-105 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2"
-      >
-        <Phone className="h-5 w-5" strokeWidth={2.25} />
       </a>
     </div>
   );

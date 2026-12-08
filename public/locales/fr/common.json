@@ -2138,5 +2138,48 @@
       "ctaTitle": "Building in one of these verticals?",
       "ctaSubtitle": "Tell us the product and constraints — we will map the relevant services."
     }
+  },
+  "chat": {
+    "open": "Ouvrir le chat",
+    "close": "Fermer le chat",
+    "title": "CodeYourLogic",
+    "welcome": "Bonjour, je suis l'assistant de CodeYourLogic. Demandez-moi nos services, comment un projet démarre, ou comment joindre l'équipe.",
+    "placeholder": "Écrire un message",
+    "send": "Envoyer",
+    "sending": "Envoi...",
+    "errorNetwork": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "errorGeneric": "Le message n'a pas pu être envoyé. Réessayez.",
+    "messageRequired": "Saisissez un message avant d'envoyer.",
+    "messageTooLong": "Le message est trop long. Limitez-le à 2 000 caractères.",
+    "leadOpen": "Contacter l'équipe",
+    "leadClose": "Masquer le formulaire",
+    "leadTitle": "Contacter l'équipe",
+    "leadName": "Nom",
+    "leadEmail": "E-mail",
+    "leadPhone": "Téléphone",
+    "leadOptional": "facultatif",
+    "leadProject": "Besoins du projet",
+    "leadSubmit": "Envoyer à l'équipe",
+    "leadSending": "Envoi...",
+    "leadSaved": "Votre demande a bien été reçue.",
+    "leadDuplicate": "Nous avons déjà cette demande.",
+    "leadFailed": "La demande n'a pas pu être enregistrée. Veuillez réessayer.",
+    "leadSessionRequired": "Le cookie de session du chat n'a pas été envoyé, donc cette demande n'a pas été enregistrée.",
+    "leadNotConnected": "L'envoi des prospects n'est pas encore connecté. Rien n'a été envoyé.",
+    "leadNameRequired": "Veuillez indiquer votre nom.",
+    "leadProjectRequired": "Veuillez décrire votre projet.",
+    "sessionLimit": "Ce chat a atteint sa limite. Vous pouvez nous écrire à",
+    "sessionLimitCall": "ou appeler le",
+    "sessionLimitContact": "Indiquez vos coordonnées en cliquant sur Contact Team ci-dessus.",
+    "errors": {
+      "invalidJson": "Le message n'a pas pu être lu. Veuillez réessayer.",
+      "invalidContentType": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
+      "messageRequired": "Saisissez un message avant d'envoyer.",
+      "messageTooLong": "Le message est trop long. Limitez-le à 2 000 caractères.",
+      "requestTooLarge": "Le message est trop volumineux pour être envoyé.",
+      "methodNotAllowed": "Cette action n'est pas disponible.",
+      "rateLimited": "Trop de messages. Veuillez patienter et réessayer.",
+      "internal": "Un problème est survenu. Veuillez réessayer."
+    }
   }
 }

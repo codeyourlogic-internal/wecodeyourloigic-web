@@ -2138,5 +2138,48 @@
       "ctaTitle": "Building in one of these verticals?",
       "ctaSubtitle": "Tell us the product and constraints — we will map the relevant services."
     }
+  },
+  "chat": {
+    "open": "Chat öffnen",
+    "close": "Chat schließen",
+    "title": "CodeYourLogic",
+    "welcome": "Hallo, ich bin der Assistent von CodeYourLogic. Fragen Sie mich nach unseren Leistungen, dem Projektstart oder dem Kontakt zum Team.",
+    "placeholder": "Nachricht eingeben",
+    "send": "Senden",
+    "sending": "Wird gesendet...",
+    "errorNetwork": "Server nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "errorGeneric": "Die Nachricht konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "messageRequired": "Geben Sie vor dem Senden eine Nachricht ein.",
+    "messageTooLong": "Die Nachricht ist zu lang. Maximal 2.000 Zeichen.",
+    "leadOpen": "Team kontaktieren",
+    "leadClose": "Kontaktformular ausblenden",
+    "leadTitle": "Team kontaktieren",
+    "leadName": "Name",
+    "leadEmail": "E-Mail",
+    "leadPhone": "Telefon",
+    "leadOptional": "optional",
+    "leadProject": "Projektanforderungen",
+    "leadSubmit": "An das Team senden",
+    "leadSending": "Wird gesendet...",
+    "leadSaved": "Ihre Anfrage ist eingegangen.",
+    "leadDuplicate": "Diese Anfrage liegt bereits vor.",
+    "leadFailed": "Die Anfrage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "leadSessionRequired": "Das Chat-Sitzungscookie wurde nicht gesendet, daher wurde diese Anfrage nicht gespeichert.",
+    "leadNotConnected": "Die Lead-Zustellung ist noch nicht verbunden. Es wurde nichts gesendet.",
+    "leadNameRequired": "Bitte geben Sie Ihren Namen ein.",
+    "leadProjectRequired": "Bitte beschreiben Sie Ihr Projekt.",
+    "sessionLimit": "Dieser Chat hat sein Limit erreicht. Sie können uns per E-Mail erreichen unter",
+    "sessionLimitCall": "oder anrufen unter",
+    "sessionLimitContact": "Geben Sie Ihre Daten an, indem Sie oben auf Contact Team klicken.",
+    "errors": {
+      "invalidJson": "Die Nachricht konnte nicht gelesen werden. Bitte versuchen Sie es erneut.",
+      "invalidContentType": "Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+      "messageRequired": "Geben Sie vor dem Senden eine Nachricht ein.",
+      "messageTooLong": "Die Nachricht ist zu lang. Maximal 2.000 Zeichen.",
+      "requestTooLarge": "Die Nachricht ist zu groß zum Senden.",
+      "methodNotAllowed": "Diese Aktion ist nicht verfügbar.",
+      "rateLimited": "Zu viele Nachrichten. Bitte warten Sie und versuchen Sie es erneut.",
+      "internal": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    }
   }
 }
