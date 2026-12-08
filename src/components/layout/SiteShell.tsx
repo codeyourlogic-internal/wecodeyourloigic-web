@@ -4,7 +4,9 @@ import { Suspense, useEffect } from "react";
 import { useLocaleSync } from "@/hooks/useLocale";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { ChatWidget } from "@/components/chat/ChatWidget";
+import { FloatingContactButtons } from "@/components/layout/FloatingContactButtons";
+// Chat launcher is hidden while production chat is unavailable.
+// import { ChatWidget } from "@/components/chat/ChatWidget";
 import { CookieConsent } from "@/components/cookies/CookieConsent";
 import { AnalyticsListener } from "@/components/analytics/AnalyticsListener";
 import { visitorRequiresConsent } from "@/lib/cookies/config";
@@ -33,7 +35,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <Navbar />
       <main className="min-h-screen">{children}</main>
       <Footer />
-      <ChatWidget />
+      <FloatingContactButtons />
+      {/* <ChatWidget /> */}
       <ConsentBootstrap />
       <Suspense fallback={null}>
         <AnalyticsListener />
