@@ -2138,5 +2138,48 @@
       "ctaTitle": "Building in one of these verticals?",
       "ctaSubtitle": "Tell us the product and constraints — we will map the relevant services."
     }
+  },
+  "chat": {
+    "open": "Open chat",
+    "close": "Close chat",
+    "title": "CodeYourLogic",
+    "welcome": "Hi, I'm the CodeYourLogic assistant. Ask me about our services, how a project starts, or how to reach the team.",
+    "placeholder": "Type a message",
+    "send": "Send",
+    "sending": "Sending...",
+    "errorNetwork": "Could not reach the server. Check your connection and try again.",
+    "errorGeneric": "The message could not be sent. Try again.",
+    "messageRequired": "Enter a message before sending.",
+    "messageTooLong": "Message is too long. Keep it under 2,000 characters.",
+    "leadOpen": "Contact Team",
+    "leadClose": "Hide contact form",
+    "leadTitle": "Contact Team",
+    "leadName": "Name",
+    "leadEmail": "Email",
+    "leadPhone": "Phone",
+    "leadOptional": "optional",
+    "leadProject": "Project requirements",
+    "leadSubmit": "Send to the team",
+    "leadSending": "Sending...",
+    "leadSaved": "Your enquiry has been received.",
+    "leadDuplicate": "We already have this enquiry.",
+    "leadFailed": "The enquiry could not be saved. Please try again.",
+    "leadSessionRequired": "The chat session cookie was not sent, so this enquiry was not saved.",
+    "leadNotConnected": "Lead delivery is not connected yet. Nothing was sent.",
+    "leadNameRequired": "Please enter your name.",
+    "leadProjectRequired": "Please describe your project.",
+    "sessionLimit": "This chat has reached its limit. You can connect by email at",
+    "sessionLimitCall": "or call",
+    "sessionLimitContact": "Provide your details by clicking Contact Team above.",
+    "errors": {
+      "invalidJson": "The message could not be read. Please try again.",
+      "invalidContentType": "The message could not be sent. Please try again.",
+      "messageRequired": "Enter a message before sending.",
+      "messageTooLong": "Message is too long. Keep it under 2,000 characters.",
+      "requestTooLarge": "The message is too large to send.",
+      "methodNotAllowed": "This action is not available.",
+      "rateLimited": "Too many messages. Please wait and try again.",
+      "internal": "Something went wrong. Please try again."
+    }
   }
 }

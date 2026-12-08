@@ -2138,5 +2138,48 @@
       "ctaTitle": "Building in one of these verticals?",
       "ctaSubtitle": "Tell us the product and constraints — we will map the relevant services."
     }
+  },
+  "chat": {
+    "open": "Abrir el chat",
+    "close": "Cerrar el chat",
+    "title": "CodeYourLogic",
+    "welcome": "Hola, soy el asistente de CodeYourLogic. Pregúnteme por nuestros servicios, cómo empieza un proyecto o cómo contactar al equipo.",
+    "placeholder": "Escriba un mensaje",
+    "send": "Enviar",
+    "sending": "Enviando...",
+    "errorNetwork": "No se pudo contactar con el servidor. Compruebe su conexión e inténtelo de nuevo.",
+    "errorGeneric": "No se pudo enviar el mensaje. Inténtelo de nuevo.",
+    "messageRequired": "Escriba un mensaje antes de enviar.",
+    "messageTooLong": "El mensaje es demasiado largo. Use menos de 2.000 caracteres.",
+    "leadOpen": "Contactar al equipo",
+    "leadClose": "Ocultar el formulario",
+    "leadTitle": "Contactar al equipo",
+    "leadName": "Nombre",
+    "leadEmail": "Correo",
+    "leadPhone": "Teléfono",
+    "leadOptional": "opcional",
+    "leadProject": "Requisitos del proyecto",
+    "leadSubmit": "Enviar al equipo",
+    "leadSending": "Enviando...",
+    "leadSaved": "Hemos recibido su consulta.",
+    "leadDuplicate": "Ya tenemos esta consulta.",
+    "leadFailed": "No se pudo guardar la consulta. Inténtelo de nuevo.",
+    "leadSessionRequired": "No se envió la cookie de la sesión del chat, así que esta consulta no se guardó.",
+    "leadNotConnected": "El envío de leads aún no está conectado. No se envió nada.",
+    "leadNameRequired": "Introduzca su nombre.",
+    "leadProjectRequired": "Describa su proyecto.",
+    "sessionLimit": "Este chat ha alcanzado su límite. Puede escribir a",
+    "sessionLimitCall": "o llamar al",
+    "sessionLimitContact": "Proporcione sus datos haciendo clic en Contact Team arriba.",
+    "errors": {
+      "invalidJson": "No se pudo leer el mensaje. Inténtelo de nuevo.",
+      "invalidContentType": "No se pudo enviar el mensaje. Inténtelo de nuevo.",
+      "messageRequired": "Escriba un mensaje antes de enviar.",
+      "messageTooLong": "El mensaje es demasiado largo. Use menos de 2.000 caracteres.",
+      "requestTooLarge": "El mensaje es demasiado grande para enviarlo.",
+      "methodNotAllowed": "Esta acción no está disponible.",
+      "rateLimited": "Demasiados mensajes. Espere e inténtelo de nuevo.",
+      "internal": "Algo salió mal. Inténtelo de nuevo."
+    }
   }
 }
