@@ -170,7 +170,7 @@ export function ChatWidget() {
           role="dialog"
           aria-labelledby={titleId}
           aria-busy={sending}
-          className="mb-[6.75rem] flex w-[min(24rem,calc(100vw-2rem))] max-h-[min(32rem,calc(100dvh-12.75rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+          className="flex w-[min(24rem,calc(100vw-2rem))] max-h-[min(32rem,calc(100dvh-7.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
         >
           <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2 sm:px-4 sm:py-3">
             <h2 id={titleId} className="text-sm font-semibold text-zinc-900">
