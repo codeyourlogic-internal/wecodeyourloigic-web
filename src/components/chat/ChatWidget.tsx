@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { MessageCircle, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
 import { useTranslation } from "react-i18next";
-import { ChatLeadForm } from "@/components/chat/ChatLeadForm";
 import { MAX_MESSAGE_LENGTH, type ChatErrorCode, type ChatSessionContact } from "@/lib/chat/contract";
 import { sendChatMessage } from "@/lib/chat/client";
 import { loadCurrentConversation, mergeRestoredMessages } from "@/lib/conversations/history";
@@ -26,6 +27,101 @@ type ChatMessage = {
   text: string;
 };
 
+const LINK_IN_TEXT = /https?:\/\/[^\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const EMAIL_ADDRESS = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+
+const MARKDOWN_BODY_CLASS =
+  "[&_p]:m-0 [&_p+p]:mt-2 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5 [&_h1]:mb-1 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mb-1 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold [&_blockquote]:my-1 [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:pl-2 [&_pre]:my-1 [&_pre]:overflow-x-auto";
+
+function gmailComposeUrl(email: string): string {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
+}
+
+/** Allows http(s) and turns a mailto address into the existing Gmail compose link. */
+function safeChatUrl(url: string): string {
+  const trimmed = url.trim();
+  if (/^mailto:/i.test(trimmed)) {
+    const address = trimmed.slice(trimmed.indexOf(":") + 1).split("?")[0];
+    return EMAIL_ADDRESS.test(address) ? gmailComposeUrl(address) : "";
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") return trimmed;
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+/** Drops raw tags. Script and style contents are removed; other tag text is kept. */
+function stripRawHtml(text: string): string {
+  return text
+    .replace(/<(https?:\/\/[^>\s]+)>/gi, "$1")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
+    .replace(/<\/?[A-Za-z][^>\n]*>/g, "");
+}
+
+/** Shows the real address. A Gmail compose link still displays the email address. */
+function visibleLinkText(href: string): string {
+  try {
+    const parsed = new URL(href);
+    if (parsed.protocol === "https:" && parsed.hostname === "mail.google.com") {
+      return parsed.searchParams.get("to") || href;
+    }
+    return href;
+  } catch {
+    return href;
+  }
+}
+
+/** Turns bare URLs and emails into Markdown links. Existing labels such as "this link" are replaced by the URL. */
+function prepareChatMarkdown(text: string): string {
+  const holders: string[] = [];
+  const hold = (value: string) => {
+    holders.push(value);
+    return `\u0000${holders.length - 1}\u0000`;
+  };
+  const masked = stripRawHtml(text).replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (_full, _label: string, href: string) => {
+    const safe = safeChatUrl(href);
+    if (!safe) return _label;
+    return hold(`[${visibleLinkText(safe)}](${safe})`);
+  });
+  const linked = masked.replace(new RegExp(LINK_IN_TEXT.source, "gi"), (raw) => {
+    const visible = raw.replace(/[),.;:!?]+$/g, "");
+    const trailing = raw.slice(visible.length);
+    if (!visible) return raw;
+    const href = /^https?:\/\//i.test(visible) ? visible : gmailComposeUrl(visible);
+    return `[${visible}](${href})${trailing}`;
+  });
+  return linked.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => holders[Number(index)] ?? "");
+}
+
+function ChatMessageBody({ text, linkClassName }: { text: string; linkClassName: string }) {
+  return (
+    <ReactMarkdown
+      skipHtml
+      remarkPlugins={[remarkBreaks]}
+      urlTransform={safeChatUrl}
+      disallowedElements={["img", "script", "iframe", "object", "embed", "style", "link", "meta", "form", "input"]}
+      unwrapDisallowed
+      components={{
+        a: ({ href, children }) => {
+          const safe = typeof href === "string" ? safeChatUrl(href) : "";
+          if (!safe) return <span>{children}</span>;
+          return (
+            <a href={safe} target="_blank" rel="noopener noreferrer" className={linkClassName}>
+              {visibleLinkText(safe)}
+            </a>
+          );
+        },
+      }}
+    >
+      {prepareChatMarkdown(text)}
+    </ReactMarkdown>
+  );
+}
+
 export function ChatWidget() {
   const { t } = useTranslation();
   const titleId = useId();
@@ -38,7 +134,6 @@ export function ChatWidget() {
   const panelId = useId();
 
   const [open, setOpen] = useState(false);
-  const [showLead, setShowLead] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,10 +180,17 @@ export function ChatWidget() {
   }, [messages, sending, error, open, limitReached, scrollListToBottom]);
 
   useEffect(() => {
-    if (!showLead) return;
+    if (!open) return;
     stickToBottomRef.current = true;
-    scrollListToBottom();
-  }, [showLead, scrollListToBottom]);
+    const list = listRef.current;
+    if (!list) return;
+    const snapToLatest = () => {
+      list.scrollTop = list.scrollHeight;
+    };
+    snapToLatest();
+    const frame = requestAnimationFrame(snapToLatest);
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
 
   const handleListScroll = () => {
     const list = listRef.current;
@@ -170,31 +272,20 @@ export function ChatWidget() {
           role="dialog"
           aria-labelledby={titleId}
           aria-busy={sending}
-          className="flex w-[min(24rem,calc(100vw-2rem))] max-h-[min(32rem,calc(100dvh-7.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+          className="flex h-[min(32rem,calc(100dvh-7.5rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
         >
-          <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2 sm:px-4 sm:py-3">
+          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2 sm:px-4 sm:py-3">
             <h2 id={titleId} className="text-sm font-semibold text-zinc-900">
               {t("chat.title")}
             </h2>
-            <div className="flex min-w-0 items-center gap-1">
-              <button
-                type="button"
-                className="inline-flex max-w-44 items-center rounded-md border border-orange-600 bg-orange-600 px-2.5 py-1 text-left text-xs font-semibold leading-snug text-white shadow-sm hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 sm:max-w-none"
-                aria-expanded={showLead}
-                aria-controls={panelId}
-                onClick={() => setShowLead((current) => !current)}
-              >
-                {showLead ? t("chat.leadClose") : t("chat.leadOpen")}
-              </button>
-              <button
-                type="button"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-                aria-label={t("chat.close")}
-                onClick={close}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              aria-label={t("chat.close")}
+              onClick={close}
+            >
+              <X className="h-4 w-4" />
+            </button>
           </header>
 
           <div
@@ -208,25 +299,42 @@ export function ChatWidget() {
                 <div
                   key={message.id}
                   className={cn(
-                    "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm",
+                    "max-w-[85%] break-words rounded-2xl px-3 py-2 text-sm",
+                    MARKDOWN_BODY_CLASS,
                     message.role === "user"
                       ? "self-end bg-orange-600 text-white"
                       : "self-start bg-zinc-100 text-zinc-800",
                   )}
                 >
-                  {message.text}
+                  <ChatMessageBody
+                    text={message.text}
+                    linkClassName={
+                      message.role === "user"
+                        ? "underline break-all"
+                        : "font-medium text-orange-700 underline break-all"
+                    }
+                  />
                 </div>
               ))}
               {sending && (
-                <p className="self-start rounded-2xl bg-zinc-100 px-3 py-2 text-sm text-zinc-500">
-                  {t("chat.sending")}
+                <p className="chat-typing self-start rounded-2xl bg-zinc-100 px-3 py-2.5" aria-label={t("chat.sending")}>
+                  <span className="flex items-center gap-1" aria-hidden="true">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:0ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:150ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:300ms]" />
+                  </span>
                 </p>
               )}
             </div>
             {limitReached && limitContact && (
               <p className="rounded-2xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-zinc-800" role="status">
                 {t("chat.sessionLimit")}{" "}
-                <a className="font-medium text-orange-700 underline" href={`mailto:${limitContact.email}`}>
+                <a
+                  className="font-medium text-orange-700 underline"
+                  href={gmailComposeUrl(limitContact.email)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {limitContact.email}
                 </a>
                 {", "}
@@ -234,8 +342,7 @@ export function ChatWidget() {
                 <a className="font-medium text-orange-700 underline" href={`tel:${limitContact.phone.replace(/\s/g, "")}`}>
                   {limitContact.phone}
                 </a>
-                {" or "}
-                {t("chat.sessionLimitContact")}
+                .
               </p>
             )}
             {error && (
@@ -243,7 +350,6 @@ export function ChatWidget() {
                 {error}
               </p>
             )}
-            {showLead && <ChatLeadForm />}
           </div>
 
           <form onSubmit={handleSubmit} className="flex shrink-0 items-end gap-2 border-t border-zinc-200 p-3 [@media(max-height:400px)]:p-2">

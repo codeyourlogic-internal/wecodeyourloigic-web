@@ -5,6 +5,7 @@ import {
   EVALUATION_CASES,
   type EvaluationCase,
 } from "@/lib/chat/evaluation-cases";
+import { directContactKind, directContactReply } from "@/lib/chat/direct-contact";
 import { detectChatIntent } from "@/lib/chat/intent-detection";
 import { answerVisitorQuestion } from "@/lib/chat/orchestrate";
 import {
@@ -143,6 +144,18 @@ describe("deterministic evaluation", () => {
         assert.equal(result.answer.reply, MISSING_CONTEXT_REPLY);
         assert.equal(result.answer.reply.includes("9,999"), false);
         assert.equal(result.answer.reply.includes("24 hours"), false);
+        return;
+      }
+
+      const contact = directContactKind(item.question);
+      if (contact) {
+        const direct = await runQuestion(item.question, SAFE_EXCERPT, SAFE_ANSWER);
+        assert.equal(direct.retrieved, 0);
+        assert.equal(direct.completed, 0);
+        assert.equal(direct.answer.reply, directContactReply(contact));
+        assert.equal(direct.answer.action, "answer_from_knowledge");
+        assert.equal(direct.answer.assistant.kind, "lead_collection");
+        assert.equal(direct.answer.assistant.intent, "CONTACT_REQUEST");
         return;
       }
 

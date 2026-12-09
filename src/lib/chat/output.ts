@@ -10,7 +10,6 @@
  */
 
 import { companyInfo } from "@/data/site";
-import { CONTACT_TEAM_LABEL } from "@/lib/chat/contract";
 
 export type OutputProblem = "empty" | "whitespace" | "malformed" | "refusal" | "truncated";
 
@@ -18,9 +17,16 @@ export type ParsedChatOutput =
   | { ok: true; text: string }
   | { ok: false; problem: OutputProblem };
 
-/** Approved contact line. Uses the published company email, phone, and Contact Team label. */
+/** Approved contact line. Uses the published company email and phone. */
 export function contactFollowUp(): string {
-  return `For further details, you can connect by email at ${companyInfo.email}, call ${companyInfo.phone}, or provide your details by clicking ${CONTACT_TEAM_LABEL} above.`;
+  return `For further details, you can connect by email at ${companyInfo.email}, call ${companyInfo.phone}.`;
+}
+
+function withoutContactTeamPrompt(text: string): string {
+  return text
+    .replace(/,?\s*or provide your details by clicking Contact Team above\.?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
 }
 
 const CONTACT_TOPIC =
@@ -45,8 +51,9 @@ function isWebsiteContactRedirect(sentence: string): boolean {
  * and adds the approved contact line when the reply is about reaching the team.
  */
 export function applyApprovedContactGuidance(text: string): string {
+  const cleaned = withoutContactTeamPrompt(text);
   const approved = contactFollowUp();
-  const sentences = text
+  const sentences = cleaned
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence.length > 0);
@@ -54,14 +61,14 @@ export function applyApprovedContactGuidance(text: string): string {
   const removedRedirect = kept.length !== sentences.length;
   let result = kept.join(" ").trim();
   if (result.includes(approved)) return result;
-  if (removedRedirect || CONTACT_TOPIC.test(text)) {
+  if (removedRedirect || CONTACT_TOPIC.test(cleaned)) {
     result = result ? `${result} ${approved}` : approved;
   }
   return result;
 }
 
 export const OUT_OF_SCOPE_REPLY =
-  `I can answer questions about CodeYourLogic, including services, technologies, and how to reach the team. I can't help with that topic. ${contactFollowUp()}`;
+  "I'm here to help with CodeYourLogic and its software development services. I can answer questions about our services, technologies, development process, and the solutions we offer.";
 
 export const CLARIFICATION_REPLY =
   "Could you say a little more about what you want to know? For example, a service, a technology, a price question, or how to contact the team.";

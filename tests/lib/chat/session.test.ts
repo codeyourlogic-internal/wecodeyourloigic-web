@@ -372,7 +372,7 @@ describe("POST /api/chat session limit", () => {
     assert.equal(body.success, true);
     assert.equal(body.reply.includes(companyInfo.email), true);
     assert.equal(body.reply.includes(companyInfo.phone), true);
-    assert.equal(body.reply.includes("Contact Team"), true);
+    assert.equal(body.reply.includes("Contact Team"), false);
     assert.equal(body.reply.includes(CONTACT_PATH), false);
     assert.equal(body.session.used, 30);
     assert.equal(body.session.limitReached, true);

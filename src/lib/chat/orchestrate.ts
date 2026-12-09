@@ -1,7 +1,23 @@
 import type { AssistantResponse } from "@/lib/chat/assistant-response";
 import { formatAssistantReply } from "@/lib/chat/assistant-response";
 import { replyIntroducesUnsupportedClaim } from "@/lib/chat/claim-check";
-import { detectChatIntent, type IntentAction, type IntentDecision } from "@/lib/chat/intent-detection";
+import {
+  isAmbiguousFollowUp,
+  localContextDecision,
+  messageNeedsPriorContext,
+  selectConversationHistory,
+  unavailableFollowUp,
+  type ContextDecision,
+  type ConversationTurn,
+} from "@/lib/chat/conversation-context";
+import { directContactKind, directContactReply } from "@/lib/chat/direct-contact";
+import {
+  allowsGeneralExplanation,
+  detectChatIntent,
+  isCompanySpecificClaimQuestion,
+  type IntentAction,
+  type IntentDecision,
+} from "@/lib/chat/intent-detection";
 import type { GroundedPrompt } from "@/lib/chat/prompts";
 import { buildGroundedPrompt } from "@/lib/chat/prompts";
 import {
@@ -39,6 +55,15 @@ export type ChatAnswer = {
 export type ChatOrchestratorDependencies = {
   retrieve: (question: string) => Promise<RetrievalResult>;
   complete: (prompt: GroundedPrompt) => Promise<unknown>;
+  /**
+   * Optional follow-up contextualizer. Production wires this to the existing chat model.
+   * It is not called for self-contained questions. A thrown error falls back to a local rewrite.
+   */
+  contextualize?: (input: { message: string; history: readonly ConversationTurn[] }) => Promise<ContextDecision>;
+};
+
+export type AnswerContext = {
+  history?: readonly ConversationTurn[];
 };
 
 function assistantFor(intent: ChatIntent, text: string, action: ChatTurnAction): AssistantResponse {
@@ -72,33 +97,65 @@ function earlyReply(decision: IntentDecision): ChatAnswer | null {
 }
 
 /**
- * One visitor turn. Company questions call the injected Phase 9 retriever.
- * Cosine scores are not filtered: this index uses cosine, and Phase 9 stores
- * the raw Pinecone score with no calibrated cutoff. Empty retrieval does not
- * call the chat model. Retrieved text is sent only as untrusted excerpts.
+ * One visitor turn. Company questions call the injected retriever.
+ * Cosine scores are not filtered: this index uses cosine, and the retriever stores
+ * the raw Pinecone score with no calibrated cutoff. A clearly unrelated question
+ * returns before retrieval. An empty search still calls the chat model when the
+ * question is a software concept the company knowledge does not have to define.
+ * A missing company fact does not. Retrieved text is sent only as untrusted excerpts.
+ * Recent session turns, when supplied, stay out of the verified-fact path.
  */
 export async function answerVisitorQuestion(
   message: string,
   dependencies: ChatOrchestratorDependencies,
+  context: AnswerContext = {},
 ): Promise<ChatAnswer> {
+  const history = selectConversationHistory(context.history ?? [], message);
+  const contact = directContactKind(message);
+  if (contact) {
+    return finish("answer_from_knowledge", "CONTACT_REQUEST", directContactReply(contact));
+  }
+
   const decision = detectChatIntent(message);
-  const early = earlyReply(decision);
-  if (early) return early;
+  if (decision.action === "out_of_scope" || decision.action === "refuse") {
+    const early = earlyReply(decision);
+    if (early) return early;
+  }
+  if (decision.action === "ask_clarification" && history.length === 0) {
+    return finish(decision.action, decision.intent, CLARIFICATION_REPLY);
+  }
+
+  const dependsOnHistory =
+    history.length > 0 &&
+    (decision.action === "ask_clarification" || messageNeedsPriorContext(message, history));
+  if (dependsOnHistory && isAmbiguousFollowUp(message, history)) {
+    return finish("ask_clarification", "UNKNOWN", CLARIFICATION_REPLY);
+  }
+
+  let query = message;
+  if (dependsOnHistory) {
+    const resolved = await resolveContext(message, history, dependencies);
+    if (resolved.action === "clarify") {
+      return finish("ask_clarification", "UNKNOWN", CLARIFICATION_REPLY);
+    }
+    if (resolved.action === "retrieve") query = resolved.query;
+  }
 
   let retrieved: RetrievalResult;
   try {
-    retrieved = await dependencies.retrieve(message);
+    retrieved = await dependencies.retrieve(query);
   } catch (error) {
     if (error instanceof KnowledgeError) throw error;
     throw new ChatRuntimeError();
   }
-  if (retrieved.chunks.length === 0) {
-    return finish("missing_context", decision.intent, MISSING_CONTEXT_REPLY);
+  if (retrieved.chunks.length === 0 && !allowsGeneralExplanation(message)) {
+    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory));
   }
 
   const prompt = buildGroundedPrompt({
-    question: retrieved.question,
+    question: message,
     chunks: retrieved.chunks,
+    history,
   });
   let raw: unknown;
   try {
@@ -112,8 +169,116 @@ export async function answerVisitorQuestion(
   if (!parsed.ok) {
     return finish("unusable_model_output", decision.intent, replyForOutputProblem(parsed.problem));
   }
-  if (replyIntroducesUnsupportedClaim(parsed.text, retrieved.chunks.map((item) => item.text))) {
-    return finish("missing_context", decision.intent, MISSING_CONTEXT_REPLY);
+  const excerpts = retrieved.chunks.map((item) => item.text);
+  if (
+    replyIntroducesUnsupportedClaim(parsed.text, excerpts) ||
+    statesUnstatedProject(parsed.text, excerpts) ||
+    affirmsUngroundedCompanyClaim(message, parsed.text, excerpts)
+  ) {
+    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory));
   }
-  return finish(decision.action, decision.intent, parsed.text);
+  const grounded = withoutUnsupportedCompanyClaims(parsed.text, excerpts);
+  if (!grounded) {
+    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory));
+  }
+  const action: ChatTurnAction =
+    decision.action === "answer_from_knowledge" ? decision.action : "answer_from_knowledge";
+  return finish(action, decision.intent, grounded);
+}
+
+function missingReply(message: string, history: readonly ConversationTurn[], dependsOnHistory: boolean): string {
+  return dependsOnHistory ? unavailableFollowUp(message, history) : MISSING_CONTEXT_REPLY;
+}
+
+const COMPANY_CAPABILITY =
+  /\b(?:offers?|provides?|uses?|builds?|develops?|speciali[sz]es|charges?|completed)\b/i;
+
+const DENIAL =
+  /\b(?:does not|do not|don't|doesn't|cannot|can't|isn't|aren't|is not|are not|will not|won't|unavailable)\b/i;
+
+/**
+ * Drop a sentence that says CodeYourLogic offers or delivered something the
+ * excerpts do not support. A general explanation that does not make that claim
+ * is kept, including when no excerpt was retrieved.
+ */
+function withoutUnsupportedCompanyClaims(reply: string, excerpts: readonly string[]): string {
+  const evidence = excerpts.join("\n");
+  const evidenceLower = evidence.toLowerCase();
+  const kept = reply
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0 && !unsupportedCompanySentence(sentence, evidence, evidenceLower));
+  return kept.join(" ").trim();
+}
+
+function unsupportedCompanySentence(sentence: string, evidence: string, evidenceLower: string): boolean {
+  if (!/\bcodeyourlogic\b/i.test(sentence) || !COMPANY_CAPABILITY.test(sentence) || DENIAL.test(sentence)) {
+    return false;
+  }
+  if (!evidence.trim()) return true;
+  const specifics = sentence.match(/\b[A-Z][A-Za-z0-9.+#-]{2,}\b/g) ?? [];
+  return specifics.some((word) => {
+    const token = word.toLowerCase();
+    return token !== "codeyourlogic" && !evidenceLower.includes(token);
+  });
+}
+
+const NAMED_TECHNOLOGY =
+  /\b(?:flutter|react(?:\s+native)?|next\.?js|node\.?js|aws|azure|gcp|angular|vue|kubernetes|docker|python|java)\b/i;
+
+/**
+ * A follow-up can ask whether the company uses a technology that was only
+ * explained in general. That explanation is not evidence.
+ */
+function affirmsUngroundedCompanyClaim(question: string, reply: string, excerpts: readonly string[]): boolean {
+  if (!isCompanySpecificClaimQuestion(question) || DENIAL.test(reply)) return false;
+  const evidence = excerpts.join("\n").toLowerCase();
+  const replyLower = reply.toLowerCase();
+
+  if (/\b(?:delivery time|your timeline|project timeline)\b/i.test(question)) {
+    const statesTime = /\b(?:deliver(?:y|ed|s)?|weeks?|days?|months?|hours?)\b/i.test(reply);
+    const evidenceHasTime = /\b(?:weeks?|days?|months?|hours?|timeline|deliver)\b/i.test(evidence);
+    return statesTime && !evidenceHasTime;
+  }
+
+  if (/\bclient projects?\b/i.test(question)) {
+    const statesProject = /\b(?:client|case study|completed|project for)\b/i.test(reply);
+    const evidenceHasProject = /\b(?:client|case study)\b/i.test(evidence);
+    return statesProject && !evidenceHasProject;
+  }
+
+  const named = question.match(NAMED_TECHNOLOGY);
+  if (!named) return false;
+  const token = named[0].toLowerCase();
+  const affirms = /\b(?:yes|we (?:do|use|offer|provide|build|develop|have)|our company|codeyourlogic)\b/i.test(reply);
+  if (!affirms) return false;
+  return replyLower.includes(token) && !evidence.includes(token);
+}
+
+function statesUnstatedProject(reply: string, excerpts: readonly string[]): boolean {
+  const claim = /\b(?:completed(?:\s+\w+){0,2}\s+project|case study|our client)\b/i;
+  if (!claim.test(reply)) return false;
+  return !excerpts.some((excerpt) => claim.test(excerpt));
+}
+
+async function resolveContext(
+  message: string,
+  history: readonly ConversationTurn[],
+  dependencies: ChatOrchestratorDependencies,
+): Promise<ContextDecision> {
+  const local = localContextDecision(message, history);
+  if (local.action === "clarify" || !dependencies.contextualize) return local;
+  try {
+    const decided = await dependencies.contextualize({ message, history });
+    if (decided.action === "retrieve" && decided.query.trim()) {
+      return { action: "retrieve", query: decided.query.trim() };
+    }
+    if (decided.action === "standalone") return decided;
+    // The model may call a clear example or elaboration ambiguous after a reply
+    // that lists several offerings. Keep searching the latest subject.
+    if (decided.action === "clarify" && local.action === "retrieve") return local;
+  } catch {
+    // The local rewrite below keeps the turn on the current question.
+  }
+  return local;
 }
