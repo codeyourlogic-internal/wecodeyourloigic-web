@@ -205,7 +205,9 @@ describe("chat rate limit", () => {
       assert.equal(text.includes("secret"), false);
       assert.equal(completeCalls, 0);
       assert.equal(sessions.ids().length, 0);
-      const details = JSON.parse(logged[0] ?? "{}") as {
+      const line = logged[0] ?? "";
+      assert.equal(line.startsWith("[chat-debug] "), true);
+      const details = JSON.parse(line.slice("[chat-debug] ".length)) as {
         operation?: string;
         name?: string;
         code?: string;
@@ -230,6 +232,63 @@ describe("chat rate limit", () => {
     setRateLimitConfigForTests(null);
     assert.equal((await postChat(chatRequest(TRUSTED_IP))).status, 500);
     assert.equal(completeCalls, 0);
+  });
+
+  it("logs a short rate-limit secret without the secret value", async () => {
+    const logged: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      logged.push(args.map(String).join(" "));
+    };
+    const shortSecret = "abcd1234";
+    setRateLimitSecretForTests(shortSecret);
+    try {
+      const response = await postChat(chatRequest(TRUSTED_IP));
+      const text = await response.text();
+      assert.equal(response.status, 500);
+      assert.equal(text.includes(shortSecret), false);
+      const details = JSON.parse((logged[0] ?? "").slice("[chat-debug] ".length)) as {
+        reason?: string;
+        variable?: string;
+        configured?: boolean;
+        trimmedLength?: number;
+      };
+      assert.equal(details.reason, "secret-too-short");
+      assert.equal(details.variable, "RATE_LIMIT_IP_SECRET");
+      assert.equal(details.configured, true);
+      assert.equal(details.trimmedLength, shortSecret.length);
+      assert.equal(JSON.stringify(details).includes(shortSecret), false);
+    } finally {
+      console.error = original;
+    }
+  });
+
+  it("logs the invalid rate-limit variable name and not its value", async () => {
+    const logged: string[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      logged.push(args.map(String).join(" "));
+    };
+    const previous = process.env.CHAT_RATE_LIMIT_IP_MAX;
+    process.env.CHAT_RATE_LIMIT_IP_MAX = "0";
+    resetRateLimitForTests();
+    setRateLimitSecretForTests(SECRET);
+    setRateLimitStoreForTests(limiter);
+    try {
+      const response = await postChat(chatRequest(TRUSTED_IP));
+      assert.equal(response.status, 500);
+      const details = JSON.parse((logged[0] ?? "").slice("[chat-debug] ".length)) as {
+        reason?: string;
+        variables?: string[];
+      };
+      assert.equal(details.reason, "rate-limit-config");
+      assert.deepEqual(details.variables, ["CHAT_RATE_LIMIT_IP_MAX"]);
+      assert.equal(JSON.stringify(details).includes("0"), false);
+    } finally {
+      console.error = original;
+      if (previous === undefined) delete process.env.CHAT_RATE_LIMIT_IP_MAX;
+      else process.env.CHAT_RATE_LIMIT_IP_MAX = previous;
+    }
   });
 
   it("stores a hash instead of the raw IP", async () => {

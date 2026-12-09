@@ -57,6 +57,30 @@ export function hashRateSubject(value: string, secret: string): string {
   return createHmac("sha256", secret).update(value).digest("hex");
 }
 
+const RATE_LIMIT_WINDOWS: ReadonlyArray<readonly [string, string, RateWindow]> = [
+  ["CHAT_RATE_LIMIT_IP_MAX", "CHAT_RATE_LIMIT_IP_WINDOW_SECONDS", { limit: DEFAULT_CHAT_IP_LIMIT, windowMs: DEFAULT_CHAT_IP_WINDOW_MS }],
+  ["CHAT_RATE_LIMIT_SESSION_MAX", "CHAT_RATE_LIMIT_SESSION_WINDOW_SECONDS", { limit: DEFAULT_CHAT_SESSION_LIMIT, windowMs: DEFAULT_CHAT_SESSION_WINDOW_MS }],
+  ["LEAD_RATE_LIMIT_IP_MAX", "LEAD_RATE_LIMIT_IP_WINDOW_SECONDS", { limit: DEFAULT_LEAD_IP_LIMIT, windowMs: DEFAULT_LEAD_IP_WINDOW_MS }],
+  ["LEAD_RATE_LIMIT_SESSION_MAX", "LEAD_RATE_LIMIT_SESSION_WINDOW_SECONDS", { limit: DEFAULT_LEAD_SESSION_LIMIT, windowMs: DEFAULT_LEAD_SESSION_WINDOW_MS }],
+];
+
+function numericOverrideInvalid(raw: string | undefined, max: number): boolean {
+  const trimmed = raw?.trim();
+  if (!trimmed) return false;
+  const value = Number(trimmed);
+  return !Number.isInteger(value) || value < 1 || value > max;
+}
+
+/** Names of present overrides that fail the existing numeric rules. Values are never included. */
+export function invalidRateLimitVariableNames(env: EnvSource = process.env): string[] {
+  const names: string[] = [];
+  for (const [limitName, windowName] of RATE_LIMIT_WINDOWS) {
+    if (numericOverrideInvalid(env[limitName], 100_000)) names.push(limitName);
+    if (numericOverrideInvalid(env[windowName], 86_400)) names.push(windowName);
+  }
+  return names;
+}
+
 function readWindow(env: EnvSource, limitName: string, windowName: string, fallback: RateWindow): RateWindow | null {
   const limitRaw = env[limitName]?.trim();
   const windowRaw = env[windowName]?.trim();
@@ -68,22 +92,11 @@ function readWindow(env: EnvSource, limitName: string, windowName: string, fallb
 }
 
 export function readRateLimitConfig(env: EnvSource = process.env): RateLimitConfig | null {
-  const chatIp = readWindow(env, "CHAT_RATE_LIMIT_IP_MAX", "CHAT_RATE_LIMIT_IP_WINDOW_SECONDS", {
-    limit: DEFAULT_CHAT_IP_LIMIT,
-    windowMs: DEFAULT_CHAT_IP_WINDOW_MS,
-  });
-  const chatSession = readWindow(env, "CHAT_RATE_LIMIT_SESSION_MAX", "CHAT_RATE_LIMIT_SESSION_WINDOW_SECONDS", {
-    limit: DEFAULT_CHAT_SESSION_LIMIT,
-    windowMs: DEFAULT_CHAT_SESSION_WINDOW_MS,
-  });
-  const leadIp = readWindow(env, "LEAD_RATE_LIMIT_IP_MAX", "LEAD_RATE_LIMIT_IP_WINDOW_SECONDS", {
-    limit: DEFAULT_LEAD_IP_LIMIT,
-    windowMs: DEFAULT_LEAD_IP_WINDOW_MS,
-  });
-  const leadSession = readWindow(env, "LEAD_RATE_LIMIT_SESSION_MAX", "LEAD_RATE_LIMIT_SESSION_WINDOW_SECONDS", {
-    limit: DEFAULT_LEAD_SESSION_LIMIT,
-    windowMs: DEFAULT_LEAD_SESSION_WINDOW_MS,
-  });
+  const [chatIpNames, chatSessionNames, leadIpNames, leadSessionNames] = RATE_LIMIT_WINDOWS;
+  const chatIp = readWindow(env, chatIpNames[0], chatIpNames[1], chatIpNames[2]);
+  const chatSession = readWindow(env, chatSessionNames[0], chatSessionNames[1], chatSessionNames[2]);
+  const leadIp = readWindow(env, leadIpNames[0], leadIpNames[1], leadIpNames[2]);
+  const leadSession = readWindow(env, leadSessionNames[0], leadSessionNames[1], leadSessionNames[2]);
   if (!chatIp || !chatSession || !leadIp || !leadSession) return null;
   return { chatIp, chatSession, leadIp, leadSession };
 }
@@ -196,10 +209,30 @@ async function consumeBoth(
   return "ok";
 }
 
+function logChatDebug(details: Record<string, string | number | boolean | string[] | null>): void {
+  console.error(`[chat-debug] ${JSON.stringify(details)}`);
+}
+
 export async function enforceChatRateLimit(request: Request, sessionId: string): Promise<RateGate> {
   try {
     const config = currentConfig();
-    if (!config) return "unavailable";
+    if (!config) {
+      logChatDebug({
+        reason: "rate-limit-config",
+        variables: invalidRateLimitVariableNames(),
+      });
+      return "unavailable";
+    }
+    const secret = currentSecret();
+    if (secret.length < MIN_SECRET_LENGTH) {
+      logChatDebug({
+        reason: "secret-too-short",
+        variable: RATE_LIMIT_IP_SECRET,
+        configured: secret.length > 0,
+        trimmedLength: secret.length,
+      });
+      return "unavailable";
+    }
     return await consumeBoth(
       request,
       sessionId,
@@ -237,7 +270,7 @@ export async function enforceLeadRateLimit(request: Request, sessionId: string):
 function logRateLimitFailure(event: "chat" | "leads", error: unknown): void {
   const fields = rateLimitFailureFields(error);
   console.error(
-    JSON.stringify({
+    `[chat-debug] ${JSON.stringify({
       event,
       component: "rate-limit",
       operation: fields.operation,
@@ -245,6 +278,6 @@ function logRateLimitFailure(event: "chat" | "leads", error: unknown): void {
       code: fields.code,
       codeName: fields.codeName,
       message: fields.message,
-    }),
+    })}`,
   );
 }
