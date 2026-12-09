@@ -5,6 +5,7 @@ import { detectChatIntent, type IntentAction, type IntentDecision } from "@/lib/
 import type { GroundedPrompt } from "@/lib/chat/prompts";
 import { buildGroundedPrompt } from "@/lib/chat/prompts";
 import {
+  applyApprovedContactGuidance,
   CLARIFICATION_REPLY,
   MISSING_CONTEXT_REPLY,
   OUT_OF_SCOPE_REPLY,
@@ -52,7 +53,8 @@ function assistantFor(intent: ChatIntent, text: string, action: ChatTurnAction):
 }
 
 function finish(action: ChatTurnAction, intent: ChatIntent, text: string): ChatAnswer {
-  const assistant = assistantFor(intent, text, action);
+  const visible = action === "ask_clarification" ? text : applyApprovedContactGuidance(text);
+  const assistant = assistantFor(intent, visible, action);
   return { reply: formatAssistantReply(assistant), action, assistant };
 }
 

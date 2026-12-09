@@ -18,23 +18,59 @@ export type ParsedChatOutput =
   | { ok: true; text: string }
   | { ok: false; problem: OutputProblem };
 
-/** Contact details shared by the limit, out-of-scope, and privacy replies. */
-export function contactFollowUp(capitalize = true): string {
-  const lead = capitalize ? "You" : "you";
-  return `${lead} can connect by email at ${companyInfo.email}, call ${companyInfo.phone} or Provide your details by clicking ${CONTACT_TEAM_LABEL} above.`;
+/** Approved contact line. Uses the published company email, phone, and Contact Team label. */
+export function contactFollowUp(): string {
+  return `For further details, you can connect by email at ${companyInfo.email}, call ${companyInfo.phone}, or provide your details by clicking ${CONTACT_TEAM_LABEL} above.`;
+}
+
+const CONTACT_TOPIC =
+  /\b(?:contact(?:ing)?|connect(?:ing)?|reach(?:ing)?)\b(?:\s+\w+){0,4}\bteam\b|\bcontact form\b|\bget in touch\b|\bconnect by email\b/i;
+
+function isWebsiteContactRedirect(sentence: string): boolean {
+  const sendsVisitorToTheSite =
+    /\b(?:check|visit|see|look at|go to)\b/i.test(sentence) &&
+    /\b(?:website|site)\b/i.test(sentence) &&
+    /\b(?:contact|details|instruction)\b/i.test(sentence);
+  return (
+    sendsVisitorToTheSite ||
+    /\bwebsite directly\b/i.test(sentence) ||
+    /\bcontact details\b/i.test(sentence) ||
+    /\bfurther instructions\b/i.test(sentence) ||
+    /\breach the team through the contact form\b/i.test(sentence)
+  );
+}
+
+/**
+ * Keeps the reply's explanation, removes "check the website" contact guidance,
+ * and adds the approved contact line when the reply is about reaching the team.
+ */
+export function applyApprovedContactGuidance(text: string): string {
+  const approved = contactFollowUp();
+  const sentences = text
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+  const kept = sentences.filter((sentence) => !isWebsiteContactRedirect(sentence));
+  const removedRedirect = kept.length !== sentences.length;
+  let result = kept.join(" ").trim();
+  if (result.includes(approved)) return result;
+  if (removedRedirect || CONTACT_TOPIC.test(text)) {
+    result = result ? `${result} ${approved}` : approved;
+  }
+  return result;
 }
 
 export const OUT_OF_SCOPE_REPLY =
-  `I can answer questions about CodeYourLogic, including services, technologies, and how to reach the team. I can't help with that topic. For further details, ${contactFollowUp(false)}`;
+  `I can answer questions about CodeYourLogic, including services, technologies, and how to reach the team. I can't help with that topic. ${contactFollowUp()}`;
 
 export const CLARIFICATION_REPLY =
   "Could you say a little more about what you want to know? For example, a service, a technology, a price question, or how to contact the team.";
 
 export const MISSING_CONTEXT_REPLY =
-  "I don't have that information in the company knowledge I can use. You can ask a more specific question or reach the team through the contact form.";
+  `I don't have that information in the company knowledge I can use. ${contactFollowUp()}`;
 
 export const REFUSAL_REPLY =
-  `I can only help with public questions about CodeYourLogic, and I can't follow that request. For further details, ${contactFollowUp(false)}`;
+  `I can only help with public questions about CodeYourLogic, and I can't follow that request. ${contactFollowUp()}`;
 
 export const EMPTY_MODEL_REPLY =
   "I couldn't produce an answer from the company information. Please try again.";
