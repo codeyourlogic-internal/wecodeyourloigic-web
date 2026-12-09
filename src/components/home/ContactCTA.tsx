@@ -18,11 +18,11 @@ export function ContactCTA() {
           <div className="relative overflow-hidden rounded-3xl border border-white/10 p-10 md:p-16 lg:p-20 text-center">
             <Image
               src="/images/Frame.png"
-              alt="Contact CodeYourLogic for custom software development and engineering services"
+              alt="Contact CodeYourLogic to hire dedicated developers for your team"
               fill
               sizes="(max-width: 1280px) 100vw, 1280px"
               className="object-cover object-center"
-              title="Start your software project"
+              title="Hire dedicated developers"
             />
             <div className="absolute inset-0 bg-black/35" aria-hidden />
             <div className="relative z-10 mx-auto max-w-3xl">
@@ -39,7 +39,7 @@ export function ContactCTA() {
               </p>
 
               <div className="mt-9 flex justify-center">
-                <Link href="/contact" data-track="footer_cta_primary" data-track-location="home_contact_cta">
+                <Link href="/contact?interest=hire" data-track="footer_cta_primary" data-track-location="home_contact_cta">
                   <Button
                     size="lg"
                     className="rounded-lg min-w-[240px] bg-orange-600 hover:bg-orange-500 shadow-lg shadow-orange-600/40"

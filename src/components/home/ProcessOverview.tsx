@@ -116,7 +116,7 @@ export function ProcessOverview() {
         </div>
         <p className="mt-10 text-center">
           <Link
-            href="/about/#delivery-process"
+            href="/hire-resources/#how-it-works"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-600 hover:text-orange-500"
           >
             {t("homeProcess.fullProcess")}

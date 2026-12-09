@@ -10,17 +10,17 @@
     "contact": "Contact"
   },
   "hero": {
-    "badge": "Enterprise Software Engineering",
-    "title": "Stop Managing Your Business with Disconnected Tools. Start Growing with Smarter Software.",
+    "badge": "Hire Dedicated Developers",
+    "title": "Need Developers? Hire Dedicated Engineers for Your Team.",
     "titleHighlight": "",
-    "subtitle": "Build custom CRM, ERP, automation, and software solutions designed around the way your business works.",
-    "ctaPrimary": "Start Your Project",
-    "ctaSecondary": "See Our Work",
+    "subtitle": "When your company is looking for developers, we provide vetted frontend, backend, mobile, and full-stack engineers who join your workflow and ship on your timeline.",
+    "ctaPrimary": "Hire Developers",
+    "ctaSecondary": "See Available Roles",
     "highlights": [
-      "Custom web development and SaaS platforms that convert visitors into customers",
-      "Mobile app development for iOS and Android that puts your brand in every pocket",
-      "Cloud DevOps, AI automation and blockchain solutions that cut cost and risk",
-      "Hire dedicated developers or full product teams with transparent delivery"
+      "Dedicated frontend, backend, mobile, and full-stack developers ready to join your team",
+      "Engineers who work in your tools, rituals, and timezone overlap",
+      "Full-time, part-time, or project-based engagement — scale up or down as the roadmap changes",
+      "Custom product engineering still available when you need a full build, not extra seats"
     ]
   },
   "stats": {
@@ -42,46 +42,46 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "Our Process",
-    "title": "How We Help Your Business Grow",
-    "fullProcess": "See the full cycle from discovery to maintenance",
+    "eyebrow": "How hiring works",
+    "title": "From your requirement to developers on your team",
+    "fullProcess": "See roles and the hiring process",
     "steps": {
       "discover": {
-        "title": "Discover & Strategize",
-        "desc": "We analyze your business goals, target audience, and market challenges. Our team conducts a deep-dive discovery session to define the product roadmap, technology stack, and MVP scope — ensuring every feature drives real business value."
+        "title": "Share Your Requirement",
+        "desc": "Tell us the roles, skills, seniority, timezone overlap, and engagement model you need. We clarify scope quickly so matching stays accurate — one developer or a small squad."
       },
       "design": {
-        "title": "Design & Prototype",
-        "desc": "Our UI/UX designers create intuitive, conversion-optimized interfaces. You get interactive prototypes to test with real users before a single line of code is written — reducing risk and ensuring product-market fit from day one."
+        "title": "Shortlist Talent",
+        "desc": "We shortlist vetted engineers aligned to your stack and working style, with profiles ready for interview. You choose who joins — we do not assign a black-box team."
       },
       "build": {
-        "title": "Build & Launch",
-        "desc": "Senior engineers build your product using agile sprints with weekly demos. Development is followed by dedicated QA and production deployment. You see progress every week. Full QA, security review, and deployment are part of this stage — not extras after coding."
+        "title": "Onboard Developers",
+        "desc": "Interview, select, and onboard dedicated developers into your tools, rituals, and delivery cadence. They work as an extension of your team, not a distant vendor queue."
       },
       "scale": {
-        "title": "Scale & Optimize",
-        "desc": "Post-launch we monitor performance, optimize for speed and conversion, scale infrastructure as usage grows, and provide maintenance so the product stays healthy. Home-page outcome examples are marketing descriptors, not contractual SLAs."
+        "title": "Scale and Ship",
+        "desc": "Start shipping with clear ownership, then add or reduce seats as the roadmap changes. Dedicated developers stay with your product; you are not restarting a project each time you need capacity."
       }
     }
   },
   "homePortfolio": {
-    "eyebrow": "Solutions That Drive Growth",
-    "title": "Choose the solution that fits your business",
-    "subtitle": "Business systems, custom products, or extra engineering capacity — start with the outcome you need.",
+    "eyebrow": "Developer support",
+    "title": "The developers your company can hire",
+    "subtitle": "Dedicated engineers for the roles you need. Custom software is still available when you want us to build the product too.",
     "explore": "Explore More",
     "viewAll": "View All Services",
     "categories": {
       "business": {
         "title": "Business Management Software",
-        "desc": "Manage your customers, sales, inventory and business operations with custom CRM and ERP solutions."
+        "desc": "When you also need a product built, we can deliver custom CRM and ERP for customers, sales, inventory, and operations."
       },
       "custom": {
         "title": "Custom Software Development",
-        "desc": "Build scalable digital products and custom applications tailored to your business requirements."
+        "desc": "Need a full build instead of extra seats? We still engineer web, mobile, and cloud products when you want an owned delivery team."
       },
       "dedicated": {
         "title": "Dedicated Developers",
-        "desc": "Extend your engineering capabilities with skilled developers and dedicated development teams."
+        "desc": "Hire frontend, backend, mobile, full-stack, DevOps, AI, design, and QA specialists who join your team and ship on your timeline."
       }
     }
   },
@@ -151,7 +151,7 @@
   "homeClients": {
     "eyebrow": "Our Clients",
     "title": "Companies we have worked with",
-    "subtitle": "Trusted by teams who need reliable software engineering partners.",
+    "subtitle": "Trusted by companies that needed dedicated developers and reliable engineering capacity.",
     "visitSite": "Visit website",
     "previous": "Previous",
     "next": "Next"
@@ -1555,15 +1555,15 @@
     }
   },
   "cta": {
-    "badge": "FREE CONSULTATION AVAILABLE",
-    "title": "Ready to Transform Your Business?",
-    "subtitle": "Partner with 50+ companies worldwide who trusted us to build scalable, revenue-generating software. From startups to enterprises - we deliver technology that drives real growth. Schedule a free consultation with our experts today.",
-    "button": "Get Your Free Consultation",
-    "secondary": "View Our Work",
+    "badge": "TALK TO US ABOUT ROLES",
+    "title": "Looking for developers?",
+    "subtitle": "Tell us the skills, seniority, and engagement model you need. We will shortlist dedicated engineers who can join your team.",
+    "button": "Hire Developers",
+    "secondary": "See Available Roles",
     "trust": [
       "No commitment required",
       "Response within 24 hours",
-      "Expert engineers on the call"
+      "Dedicated engineers ready to join"
     ]
   },
   "technologies": {
@@ -1751,8 +1751,8 @@
   },
   "seo": {
     "home": {
-      "title": "Custom Software Development Company | CodeYourLogic",
-      "description": "Custom software company for web, mobile, CRM and ERP, cloud, AI, blockchain, and WooCommerce. CodeYourLogic engineers for startups and enterprises worldwide."
+      "title": "Hire Dedicated Developers | CodeYourLogic",
+      "description": "Hire dedicated developers for your company. CodeYourLogic provides vetted frontend, backend, mobile, and full-stack engineers who join your team."
     },
     "services": {
       "title": "Custom Software Development Services | CodeYourLogic",

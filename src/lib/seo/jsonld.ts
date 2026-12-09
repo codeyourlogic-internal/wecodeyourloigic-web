@@ -66,6 +66,9 @@ export function organizationSchema(locale: string, description: string) {
     },
     priceRange: "$$",
     knowsAbout: [
+      "Dedicated Developers",
+      "Staff Augmentation",
+      "Hire Software Developers",
       "Custom Software Development",
       "Web Development",
       "Mobile App Development",

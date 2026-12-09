@@ -10,17 +10,17 @@
     "industries": "Industries"
   },
   "hero": {
-    "badge": "Ingénierie Logicielle d'Entreprise",
-    "title": "Arrêtez de gérer votre entreprise avec des outils déconnectés. Commencez à croître avec un logiciel plus intelligent.",
+    "badge": "Recrutez des développeurs dédiés",
+    "title": "Besoin de développeurs ? Intégrez des ingénieurs dédiés à votre équipe.",
     "titleHighlight": "",
-    "subtitle": "Concevez des solutions CRM, ERP, d'automatisation et logicielles sur mesure, adaptées à la façon dont votre entreprise fonctionne.",
-    "ctaPrimary": "Démarrer Votre Projet",
-    "ctaSecondary": "Voir Nos Réalisations",
+    "subtitle": "Quand votre entreprise cherche des développeurs, nous fournissons des ingénieurs frontend, backend, mobile et full-stack sélectionnés, qui rejoignent votre rythme de travail et livrent selon votre calendrier.",
+    "ctaPrimary": "Recruter des développeurs",
+    "ctaSecondary": "Voir les profils",
     "highlights": [
-      "Développement web sur mesure et plateformes SaaS qui transforment les visiteurs en clients",
-      "Développement d'applications mobiles iOS et Android qui placent votre marque dans chaque poche",
-      "Cloud DevOps, automatisation IA et solutions blockchain qui réduisent les coûts et les risques",
-      "Recrutez des développeurs dédiés ou des équipes produit complètes avec une livraison transparente"
+      "Développeurs frontend, backend, mobile et full-stack dédiés, prêts à rejoindre votre équipe",
+      "Des ingénieurs qui travaillent dans vos outils, vos rituels et votre fuseau horaire",
+      "Mission à temps plein, à temps partiel ou par projet — ajustez l'effectif selon la roadmap",
+      "L'ingénierie produit sur mesure reste disponible si vous avez besoin d'une livraison complète"
     ]
   },
   "stats": {
@@ -1440,15 +1440,15 @@
     }
   },
   "cta": {
-    "badge": "CONSULTATION GRATUITE DISPONIBLE",
-    "title": "Prêt à Transformer Votre Entreprise ?",
-    "subtitle": "Rejoignez plus de 200 entreprises dans le monde qui nous ont fait confiance pour construire des logiciels évolutifs et générateurs de revenus. Des startups aux grandes entreprises - nous livrons une technologie qui génère une croissance réelle. Planifiez dès aujourd'hui une consultation gratuite avec nos experts.",
-    "button": "Obtenez Votre Consultation Gratuite",
-    "secondary": "Voir Nos Réalisations",
+    "badge": "PARLONS DES RÔLES",
+    "title": "Vous cherchez des développeurs ?",
+    "subtitle": "Indiquez les compétences, le niveau et le mode d'engagement. Nous présélectionnerons des ingénieurs dédiés qui peuvent rejoindre votre équipe.",
+    "button": "Recruter des développeurs",
+    "secondary": "Voir les profils",
     "trust": [
       "Aucun engagement requis",
       "Réponse sous 24 heures",
-      "Des ingénieurs experts en ligne"
+      "Des ingénieurs dédiés prêts à rejoindre"
     ]
   },
   "technologies": {
@@ -1636,8 +1636,8 @@
   },
   "seo": {
     "home": {
-      "title": "Société de Développement Logiciel Sur Mesure | CodeYourLogic",
-      "description": "Engagez CodeYourLogic pour du logiciel sur mesure : web, mobile, CRM et ERP, cloud, IA et blockchain. Ingénieurs pour startups et entreprises."
+      "title": "Recruter des développeurs dédiés | CodeYourLogic",
+      "description": "Recrutez des développeurs dédiés pour votre entreprise. CodeYourLogic fournit des ingénieurs frontend, backend, mobile et full-stack qui rejoignent votre équipe."
     },
     "services": {
       "title": "Services de Développement Logiciel Sur Mesure | CodeYourLogic",
@@ -1789,32 +1789,32 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "Notre Processus",
-    "title": "Comment Nous Aidons Votre Entreprise à Croître",
+    "eyebrow": "Comment ça marche",
+    "title": "De votre besoin à des développeurs dans votre équipe",
     "steps": {
       "discover": {
-        "title": "Découvrir & Élaborer une Stratégie",
-        "desc": "Nous analysons vos objectifs commerciaux, votre public cible et les défis du marché. Notre équipe mène une session de découverte approfondie pour définir la feuille de route produit, la pile technologique et le périmètre du MVP — garantissant que chaque fonctionnalité apporte une réelle valeur commerciale."
+        "title": "Partagez votre besoin",
+        "desc": "Indiquez les rôles, compétences, séniorité, fuseau horaire et le mode d'engagement. Nous clarifions rapidement le périmètre pour un matching précis — un développeur ou une petite squad."
       },
       "design": {
-        "title": "Concevoir & Prototyper",
-        "desc": "Nos designers UI/UX créent des interfaces intuitives et optimisées pour la conversion. Vous obtenez des prototypes interactifs à tester auprès de vrais utilisateurs avant même la première ligne de code — réduisant les risques et garantissant l'adéquation produit-marché dès le premier jour."
+        "title": "Présélection des profils",
+        "desc": "Nous présélectionnons des ingénieurs vérifiés, alignés sur votre stack et votre façon de travailler, avec des profils prêts à l'entretien. Vous choisissez qui rejoint l'équipe."
       },
       "build": {
-        "title": "Construire & Lancer",
-        "desc": "Nos ingénieurs seniors construisent votre produit avec des sprints agiles et des démos hebdomadaires. Vous constatez des progrès chaque semaine et arrivez sur le marché 2 à 3 fois plus vite qu'avec un développement traditionnel. QA complète, audit de sécurité et déploiement inclus."
+        "title": "Intégration des développeurs",
+        "desc": "Entretien, sélection, puis onboarding dans vos outils, rituels et cadence de livraison. Ils travaillent comme une extension de votre équipe, pas comme un prestataire distant."
       },
       "scale": {
-        "title": "Développer & Optimiser",
-        "desc": "Après le lancement, nous surveillons les performances, optimisons la vitesse et la conversion, et faisons évoluer l'infrastructure à mesure que votre base d'utilisateurs grandit. Nos clients constatent en moyenne une augmentation de 40% de leur chiffre d'affaires dans les 6 mois suivant le lancement."
+        "title": "Scaler et livrer",
+        "desc": "Commencez à livrer avec une ownership claire, puis ajoutez ou réduisez les sièges selon la roadmap. Les développeurs dédiés restent sur votre produit."
       }
     },
-    "fullProcess": "See the full cycle from discovery to maintenance"
+    "fullProcess": "Voir les rôles et le process d'embauche"
   },
   "homePortfolio": {
-    "eyebrow": "Des Solutions qui Génèrent de la Croissance",
-    "title": "Choisissez la solution adaptée à votre entreprise",
-    "subtitle": "Systèmes de gestion, produits sur mesure ou capacité d'ingénierie supplémentaire — partez du résultat dont vous avez besoin.",
+    "eyebrow": "Soutien développeurs",
+    "title": "Les développeurs que votre entreprise peut recruter",
+    "subtitle": "Des ingénieurs dédiés pour les rôles dont vous avez besoin. Le logiciel sur mesure reste disponible si vous voulez aussi que nous construisions le produit.",
     "explore": "Explorer plus",
     "viewAll": "Voir Tous les Services",
     "categories": {
@@ -1828,7 +1828,7 @@
       },
       "dedicated": {
         "title": "Développeurs dédiés",
-        "desc": "Renforcez vos capacités d'ingénierie avec des développeurs qualifiés et des équipes de développement dédiées."
+        "desc": "Recrutez des spécialistes frontend, backend, mobile, full-stack, DevOps, IA, design et QA qui rejoignent votre équipe et livrent selon votre calendrier."
       }
     }
   },
@@ -1898,7 +1898,7 @@
   "homeClients": {
     "eyebrow": "Nos clients",
     "title": "Entreprises avec lesquelles nous avons travaillé",
-    "subtitle": "La confiance d'équipes qui recherchent un partenaire d'ingénierie logiciel fiable.",
+    "subtitle": "La confiance d'entreprises qui avaient besoin de développeurs dédiés et d'une capacité d'ingénierie fiable.",
     "visitSite": "Visiter le site",
     "previous": "Précédent",
     "next": "Suivant"

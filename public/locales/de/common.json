@@ -10,17 +10,17 @@
     "industries": "Industries"
   },
   "hero": {
-    "badge": "Enterprise-Softwareentwicklung",
-    "title": "Hören Sie auf, Ihr Unternehmen mit unverbundenen Tools zu verwalten. Wachsen Sie mit intelligenterer Software.",
+    "badge": "Dedizierte Entwickler einstellen",
+    "title": "Brauchen Sie Entwickler? Holen Sie dedizierte Engineers in Ihr Team.",
     "titleHighlight": "",
-    "subtitle": "Entwickeln Sie individuelle CRM-, ERP-, Automatisierungs- und Softwarelösungen, die darauf ausgelegt sind, wie Ihr Unternehmen arbeitet.",
-    "ctaPrimary": "Projekt starten",
-    "ctaSecondary": "Unsere Arbeiten ansehen",
+    "subtitle": "Wenn Ihr Unternehmen Entwickler sucht, stellen wir geprüfte Frontend-, Backend-, Mobile- und Full-Stack-Engineers bereit, die in Ihren Workflow einsteigen und nach Ihrem Zeitplan liefern.",
+    "ctaPrimary": "Entwickler einstellen",
+    "ctaSecondary": "Rollen ansehen",
     "highlights": [
-      "Individuelle Webentwicklung und SaaS-Plattformen, die Besucher in Kunden verwandeln",
-      "Mobile App-Entwicklung für iOS und Android, die Ihre Marke in jede Hosentasche bringt",
-      "Cloud-DevOps, KI-Automatisierung und Blockchain-Lösungen, die Kosten und Risiken senken",
-      "Engagieren Sie dedizierte Entwickler oder komplette Produktteams mit transparenter Lieferung"
+      "Dedizierte Frontend-, Backend-, Mobile- und Full-Stack-Entwickler, bereit für Ihr Team",
+      "Engineers, die in Ihren Tools, Ritualen und Ihrer Zeitzone arbeiten",
+      "Vollzeit, Teilzeit oder projektbasiert — skalieren Sie nach Roadmap",
+      "Individuelle Produktentwicklung bleibt verfügbar, wenn Sie ein komplettes Delivery-Team brauchen"
     ]
   },
   "stats": {
@@ -1440,15 +1440,15 @@
     }
   },
   "cta": {
-    "badge": "KOSTENLOSE BERATUNG VERFÜGBAR",
-    "title": "Bereit, Ihr Unternehmen zu transformieren?",
-    "subtitle": "Werden Sie Partner von über 200 Unternehmen weltweit, die uns vertraut haben, um skalierbare, umsatzstarke Software zu bauen. Von Start-ups bis zu Konzernen — wir liefern Technologie, die echtes Wachstum antreibt. Vereinbaren Sie noch heute eine kostenlose Beratung mit unseren Experten.",
-    "button": "Kostenlose Beratung erhalten",
-    "secondary": "Unsere Arbeiten ansehen",
+    "badge": "SPRECHEN WIR ÜBER ROLLEN",
+    "title": "Suchen Sie Entwickler?",
+    "subtitle": "Nennen Sie Skills, Seniorität und Engagement-Modell. Wir stellen dedizierte Engineers vor, die in Ihr Team kommen können.",
+    "button": "Entwickler einstellen",
+    "secondary": "Rollen ansehen",
     "trust": [
       "Keine Verpflichtung erforderlich",
       "Antwort innerhalb von 24 Stunden",
-      "Erfahrene Ingenieure im Gespräch"
+      "Dedizierte Engineers bereit zum Start"
     ]
   },
   "technologies": {
@@ -1636,8 +1636,8 @@
   },
   "seo": {
     "home": {
-      "title": "Individuelle Softwareentwicklung | CodeYourLogic",
-      "description": "Beauftragen Sie CodeYourLogic für Custom Software: Web, Mobile, CRM und ERP, Cloud, KI und Blockchain. Experten für Start-ups und Unternehmen."
+      "title": "Dedizierte Entwickler einstellen | CodeYourLogic",
+      "description": "Stellen Sie dedizierte Entwickler für Ihr Unternehmen ein. CodeYourLogic stellt geprüfte Frontend-, Backend-, Mobile- und Full-Stack-Engineers bereit, die in Ihr Team kommen."
     },
     "services": {
       "title": "Individuelle Softwareentwicklungsleistungen | CodeYourLogic",
@@ -1789,32 +1789,32 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "Unser Prozess",
-    "title": "So helfen wir Ihrem Unternehmen zu wachsen",
+    "eyebrow": "So funktioniert die Einstellung",
+    "title": "Vom Bedarf zu Entwicklern in Ihrem Team",
     "steps": {
       "discover": {
-        "title": "Analyse & Strategie",
-        "desc": "Wir analysieren Ihre Unternehmensziele, Zielgruppe und Marktherausforderungen. Unser Team führt eine ausführliche Discovery-Session durch, um Produkt-Roadmap, Technologie-Stack und MVP-Umfang festzulegen — damit jede Funktion echten geschäftlichen Mehrwert schafft."
+        "title": "Anforderung teilen",
+        "desc": "Nennen Sie Rollen, Skills, Seniorität, Zeitzone und Engagement-Modell. Wir klären den Umfang schnell, damit das Matching stimmt — ein Entwickler oder ein kleines Squad."
       },
       "design": {
-        "title": "Design & Prototyp",
-        "desc": "Unsere UI/UX-Designer entwickeln intuitive, konversionsoptimierte Oberflächen. Sie erhalten interaktive Prototypen zum Testen mit echten Nutzern, bevor eine einzige Zeile Code geschrieben wird — das reduziert Risiken und sichert den Product-Market-Fit von Anfang an."
+        "title": "Talente vorscreenen",
+        "desc": "Wir stellen geprüfte Engineers vor, die zu Stack und Arbeitsweise passen, mit Profilen für das Interview. Sie entscheiden, wer ins Team kommt."
       },
       "build": {
-        "title": "Entwicklung & Launch",
-        "desc": "Erfahrene Ingenieure entwickeln Ihr Produkt in agilen Sprints mit wöchentlichen Demos. Sie sehen jede Woche Fortschritte und gehen 2-3x schneller an den Markt als bei klassischer Entwicklung. Vollständige QA, Sicherheitsaudit und Deployment inklusive."
+        "title": "Entwickler onboarden",
+        "desc": "Interview, Auswahl und Onboarding in Ihre Tools, Rituale und Delivery-Cadence. Sie arbeiten als Erweiterung Ihres Teams, nicht als ferne Agentur."
       },
       "scale": {
-        "title": "Skalierung & Optimierung",
-        "desc": "Nach dem Launch überwachen wir die Performance, optimieren Geschwindigkeit und Conversion und skalieren die Infrastruktur mit wachsender Nutzerbasis. Unsere Kunden verzeichnen im Schnitt eine Umsatzsteigerung von 40% innerhalb von 6 Monaten nach dem Launch."
+        "title": "Skalieren und liefern",
+        "desc": "Starten Sie mit klarer Ownership, dann erhöhen oder reduzieren Sie Sitze je nach Roadmap. Dedizierte Entwickler bleiben bei Ihrem Produkt."
       }
     },
-    "fullProcess": "See the full cycle from discovery to maintenance"
+    "fullProcess": "Rollen und den Hiring-Prozess ansehen"
   },
   "homePortfolio": {
-    "eyebrow": "Lösungen, die Wachstum antreiben",
-    "title": "Wählen Sie die Lösung, die zu Ihrem Unternehmen passt",
-    "subtitle": "Geschäftssysteme, individuelle Produkte oder zusätzliche Engineering-Kapazität — starten Sie mit dem Ergebnis, das Sie brauchen.",
+    "eyebrow": "Developer-Support",
+    "title": "Die Entwickler, die Ihr Unternehmen einstellen kann",
+    "subtitle": "Dedizierte Engineers für die Rollen, die Sie brauchen. Individuelle Software bleibt verfügbar, wenn wir das Produkt auch bauen sollen.",
     "explore": "Mehr entdecken",
     "viewAll": "Alle Leistungen ansehen",
     "categories": {
@@ -1828,7 +1828,7 @@
       },
       "dedicated": {
         "title": "Dedizierte Entwickler",
-        "desc": "Erweitern Sie Ihre Engineering-Kapazität mit erfahrenen Entwicklern und dedizierten Entwicklungsteams."
+        "desc": "Stellen Sie Frontend-, Backend-, Mobile-, Full-Stack-, DevOps-, KI-, Design- und QA-Spezialisten ein, die in Ihr Team kommen und nach Ihrem Zeitplan liefern."
       }
     }
   },
@@ -1898,7 +1898,7 @@
   "homeClients": {
     "eyebrow": "Unsere Kunden",
     "title": "Unternehmen, mit denen wir zusammengearbeitet haben",
-    "subtitle": "Vertraut von Teams, die zuverlässige Software-Engineering-Partner brauchen.",
+    "subtitle": "Vertraut von Unternehmen, die dedizierte Entwickler und zuverlässige Engineering-Kapazität brauchten.",
     "visitSite": "Website besuchen",
     "previous": "Zurück",
     "next": "Weiter"
