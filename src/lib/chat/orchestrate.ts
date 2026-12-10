@@ -22,6 +22,7 @@ import type { GroundedPrompt } from "@/lib/chat/prompts";
 import { buildGroundedPrompt } from "@/lib/chat/prompts";
 import {
   applyApprovedContactGuidance,
+  normalizeListLayout,
   CLARIFICATION_REPLY,
   MISSING_CONTEXT_REPLY,
   OUT_OF_SCOPE_REPLY,
@@ -78,7 +79,8 @@ function assistantFor(intent: ChatIntent, text: string, action: ChatTurnAction):
 }
 
 function finish(action: ChatTurnAction, intent: ChatIntent, text: string): ChatAnswer {
-  const visible = action === "ask_clarification" ? text : applyApprovedContactGuidance(text);
+  const guided = action === "ask_clarification" ? text : applyApprovedContactGuidance(text);
+  const visible = normalizeListLayout(guided);
   const assistant = assistantFor(intent, visible, action);
   return { reply: formatAssistantReply(assistant), action, assistant };
 }
@@ -207,8 +209,40 @@ function withoutUnsupportedCompanyClaims(reply: string, excerpts: readonly strin
   const kept = reply
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence.length > 0 && !unsupportedCompanySentence(sentence, evidence, evidenceLower));
+    .filter(
+      (sentence) =>
+        sentence.length > 0 &&
+        !unsupportedCompanySentence(sentence, evidence, evidenceLower) &&
+        !unsupportedProcessCommitment(sentence, evidenceLower),
+    );
   return kept.join(" ").trim();
+}
+
+const HEDGED_PROCESS =
+  /\b(?:typical(?:ly)?|may|might|often|usually|generally|can include|could include|common(?:ly)?)\b/i;
+
+const PROCESS_COMMITMENT =
+  /\b(?:weekly|demos?|demonstrations?|project managers?|knowledge transfer|twice|thrice|two or three times|guarantees?|agile|\d+\s*(?:days?|weeks?|months?))\b/gi;
+
+const NAMED_PROCESS =
+  /\b(?:follow(?:s|ed)? (?:this|that|our|the|an) (?:exact )?process|our process|every (?:crm |project|engagement))\b/i;
+
+/**
+ * A stated cadence, manager, timeline, or "we follow this process" needs an excerpt.
+ * "A typical project may include discovery" stays, because it is not a commitment.
+ */
+function unsupportedProcessCommitment(sentence: string, evidenceLower: string): boolean {
+  if (DENIAL.test(sentence) || HEDGED_PROCESS.test(sentence)) return false;
+  if (NAMED_PROCESS.test(sentence) && !/\b(?:process|discovery|design|development|qa|deployment|maintenance)\b/i.test(evidenceLower)) {
+    return true;
+  }
+  const claimed = [...sentence.matchAll(PROCESS_COMMITMENT)].map((match) => match[0]);
+  if (claimed.length === 0) return false;
+  const missing = claimed.some((phrase) => !evidenceLower.includes(phrase.toLowerCase()));
+  if (!missing) return false;
+  const companyVoice = /\b(?:we|our|codeyourlogic|every project|you will|you'll|the team will|follows?)\b/i.test(sentence);
+  const processStep = /\b(?:phase|steps?|discovery|design|development|qa|testing|deployment|maintenance|process)\b/i.test(sentence);
+  return companyVoice || processStep;
 }
 
 function unsupportedCompanySentence(sentence: string, evidence: string, evidenceLower: string): boolean {

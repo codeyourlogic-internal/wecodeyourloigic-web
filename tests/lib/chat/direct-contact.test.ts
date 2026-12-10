@@ -149,6 +149,31 @@ describe("direct contact answers", () => {
     });
   }
 
+  const projectCommunication = [
+    "Can I connect with your team twice a week to discuss progress?",
+    "Can I connect with the team twice or thrice a week to know about development going on?",
+    "Will the team connect with me or have a meeting twice or thrice a week to know how work is going on?",
+    "Can I schedule regular meetings with your development team?",
+    "How frequently will I receive project updates?",
+    "Can I speak with someone about my project?",
+  ];
+
+  for (const question of projectCommunication) {
+    it(`answers a project-communication question instead of returning only contact details: "${question}"`, async () => {
+      let retrieved = 0;
+      const answer = await answerVisitorQuestion(question, {
+        retrieve: async () => {
+          retrieved += 1;
+          return result(question, [chunk("The team reviews progress during the engagement.")]);
+        },
+        complete: async () => stopped("Progress is reviewed during the engagement."),
+      });
+      assert.equal(retrieved, 1);
+      assert.equal(answer.reply, "Progress is reviewed during the engagement.");
+      assert.equal(answer.reply.includes(companyInfo.phone), false);
+    });
+  }
+
   it("does not treat an unrelated question as a contact-detail request", async () => {
     let retrieved = 0;
     const answer = await answerVisitorQuestion("What services do you offer?", {

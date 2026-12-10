@@ -48,7 +48,7 @@ const COMPANY_WORK =
  * the subject around them is history, sport, or science.
  */
 const SOFTWARE_DOMAIN =
-  /\b(?:software|websites?|web\s?apps?|apps?|applications?|mobile|apis?|crm|e-?commerce|payments?|gateways?|cloud|hosting|react(?:\s+native)?|next\.?js|node\.?js|flutter|javascript|typescript|python|java|databases?|backends?|front-?ends?|devops|saas|frameworks?|librar(?:y|ies)|programming|servers?|aws|azure|gcp|docker|kubernetes|ai|ml|machine learning|integrations?|native|cross-platform|ui|ux|sdk|html|css|sql|graphql|microservices?|platforms?|dashboards?|chatbots?)\b/i;
+  /\b(?:software|websites?|web\s?apps?|apps?|applications?|mobile|apis?|crm|e-?commerce|payments?|gateways?|cloud|hosting|react(?:\s+native)?|next\.?js|node\.?js|flutter|javascript|typescript|python|java|databases?|backends?|front-?ends?|devops|saas|frameworks?|librar(?:y|ies)|programming|servers?|aws|azure|gcp|docker|kubernetes|ai|ml|machine learning|integrations?|native|cross-platform|ui|ux|sdk|html|css|sql|graphql|microservices?|platforms?|dashboards?|chatbots?|seo|search engine optimization|on-page|off-page|ssl|tls|https|domains?|domain registration|responsive(?:\s+(?:web\s+)?design)?|website performance|web performance|web security|indexing)\b/i;
 
 /**
  * Shapes of standalone general-knowledge questions. The topic itself is not
@@ -214,7 +214,8 @@ export function isCompanySpecificClaimQuestion(message: string): boolean {
     /\bdo you use\b/i.test(text) ||
     /\bhave you built\b/i.test(text) ||
     /\bdoes your company\b/i.test(text) ||
-    /\bdo you (?:provide|offer)\b/i.test(text) ||
+    /\bdo you (?:provide|offer|follow)\b/i.test(text) ||
+    /\bdoes (?:codeyourlogic|the company|your company) (?:provide|offer|use|follow)\b/i.test(text) ||
     /\bclient projects?\b/i.test(text) ||
     /\byour projects?\b/i.test(text) ||
     /\b(?:delivery time|your timeline|project timeline)\b/i.test(text) ||

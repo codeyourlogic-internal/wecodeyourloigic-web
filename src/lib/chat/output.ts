@@ -50,21 +50,68 @@ function isWebsiteContactRedirect(sentence: string): boolean {
  * Keeps the reply's explanation, removes "check the website" contact guidance,
  * and adds the approved contact line when the reply is about reaching the team.
  */
-export function applyApprovedContactGuidance(text: string): string {
-  const cleaned = withoutContactTeamPrompt(text);
-  const approved = contactFollowUp();
-  const sentences = cleaned
-    .split(/(?<=[.!?])\s+/)
+function guideLine(line: string): { line: string; removedRedirect: boolean } {
+  const trimmed = line.trim();
+  if (!trimmed) return { line, removedRedirect: false };
+  if (/^\s*(?:\d+\.|[-*])\s/.test(line)) {
+    if (isWebsiteContactRedirect(trimmed)) return { line: "", removedRedirect: true };
+    return { line, removedRedirect: false };
+  }
+  const sentences = trimmed
+    .split(/(?<=[.!?])[ \t]+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence.length > 0);
   const kept = sentences.filter((sentence) => !isWebsiteContactRedirect(sentence));
-  const removedRedirect = kept.length !== sentences.length;
-  let result = kept.join(" ").trim();
+  const indent = line.match(/^\s*/)?.[0] ?? "";
+  return { line: kept.length > 0 ? `${indent}${kept.join(" ")}` : "", removedRedirect: kept.length !== sentences.length };
+}
+
+export function applyApprovedContactGuidance(text: string): string {
+  const cleaned = withoutContactTeamPrompt(text);
+  const approved = contactFollowUp();
+  let removedRedirect = false;
+  const lines = cleaned.split("\n").map((line) => {
+    const guided = guideLine(line);
+    if (guided.removedRedirect) removedRedirect = true;
+    return guided.line;
+  });
+  let result = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   if (result.includes(approved)) return result;
   if (removedRedirect || CONTACT_TOPIC.test(cleaned)) {
-    result = result ? `${result} ${approved}` : approved;
+    const separator = result.includes("\n") ? "\n\n" : " ";
+    result = result ? `${result}${separator}${approved}` : approved;
   }
   return result;
+}
+
+/**
+ * Turn "1. First step. 2. Second step." into a Markdown list.
+ * Leaves a list that is already one item per line, and leaves decimals and dates.
+ */
+export function normalizeListLayout(text: string): string {
+  const blocks = text.split(/(\n{2,})/);
+  return blocks
+    .map((block) => (/^\n+$/.test(block) ? block : normalizeListParagraph(block)))
+    .join("");
+}
+
+function normalizeListParagraph(paragraph: string): string {
+  if (/\n\s*\d+\.\s/.test(paragraph)) return paragraph;
+  const pattern = /(?:^|\s)(\d+)\.\s+(?=[A-Z])/g;
+  const hits = [...paragraph.matchAll(pattern)];
+  if (hits.length < 2) return paragraph;
+  const numbers = hits.map((hit) => Number(hit[1]));
+  const consecutive = numbers[0] === 1 && numbers.every((number, index) => number === index + 1);
+  if (!consecutive || hits[0].index === undefined) return paragraph;
+  const start = hits[0].index + (paragraph[hits[0].index] === " " ? 1 : 0);
+  const intro = paragraph.slice(0, start).trim();
+  const items = hits.map((hit, index) => {
+    const from = hit.index ?? 0;
+    const to = index + 1 < hits.length ? (hits[index + 1].index ?? paragraph.length) : paragraph.length;
+    return paragraph.slice(from, to).trim();
+  });
+  const list = items.join("\n");
+  return intro ? `${intro}\n\n${list}` : list;
 }
 
 export const OUT_OF_SCOPE_REPLY =

@@ -54,20 +54,39 @@ function asksForEmail(text: string): boolean {
   return /\be ?mails?\b/.test(text);
 }
 
+/**
+ * A question about meetings, cadence, or project progress.
+ * "Connect with the team twice a week" is this, not a request for the phone number.
+ */
+function isProjectCommunication(text: string): boolean {
+  return (
+    /\b(?:meetings?|schedul\w*|weekly|twice|thrice|frequenc\w*|progress|updates?|status reports?)\b/.test(text) ||
+    /\b(?:times? a week|a week|every week|how often|how frequently)\b/.test(text) ||
+    /\b(?:going on|how work is going|development progress|project updates?)\b/.test(text)
+  );
+}
+
+/** "Speak with someone about my project" is about the work, not a request for the published phone or email. */
+function speaksAboutTheWork(text: string): boolean {
+  return /\b(?:speak|talk)\b/.test(text) && /\b(?:project|progress|development|requirements|work)\b/.test(text);
+}
+
 function asksToReachPeople(text: string): boolean {
-  if (isTechnicalIntegration(text)) return false;
+  if (isTechnicalIntegration(text) || isProjectCommunication(text) || speaksAboutTheWork(text)) return false;
   if (/\bhow (?:can|do|to) i (?:contact|reach|connect|enquire|inquire|get in touch)\b/.test(text)) return true;
   const asksForInformation =
     /\b(?:what|which|features?|modules?|technolog\w*|how does|how do|steps|process|example)\b/.test(text) &&
     !/\b(?:contact details|contact info|phone|e ?mail)\b/.test(text);
   if (asksForInformation) return false;
-  if (/\b(?:get in touch|speak|talk|discuss a project|sales team|contact details|contact info|who should i contact)\b/.test(text)) {
+  if (/\b(?:get in touch|speak|talk|sales team|contact details|contact info|who should i contact)\b/.test(text)) {
     return true;
   }
   if (/\b(?:contact|reach|enquir\w*|inquir\w*)\b/.test(text) && (PEOPLE.test(text) || text.split(/\s+/).length <= 10)) {
     return true;
   }
-  if (/\bconnect\b/.test(text) && (text.split(/\s+/).length <= 8 || PEOPLE.test(text))) return true;
+  // A short "connect" or "how to connect" asks for a way to reach the team.
+  // A longer sentence that merely contains "connect" and "team" does not.
+  if (/\bconnect\b/.test(text) && text.split(/\s+/).length <= 8) return true;
   return false;
 }
 
@@ -77,7 +96,7 @@ function asksToReachPeople(text: string): boolean {
  */
 export function directContactKind(message: string): DirectContactKind | null {
   const text = normalizeContactText(message);
-  if (!text || isTechnicalIntegration(text)) return null;
+  if (!text || isTechnicalIntegration(text) || isProjectCommunication(text)) return null;
   const phone = asksForPhone(text);
   const email = asksForEmail(text);
   if (phone && email) return "both";
