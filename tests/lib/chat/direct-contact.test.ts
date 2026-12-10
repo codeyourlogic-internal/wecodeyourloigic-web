@@ -169,8 +169,10 @@ describe("direct contact answers", () => {
         complete: async () => stopped("Progress is reviewed during the engagement."),
       });
       assert.equal(retrieved, 1);
-      assert.equal(answer.reply, "Progress is reviewed during the engagement.");
-      assert.equal(answer.reply.includes(companyInfo.phone), false);
+      assert.equal(answer.reply.includes("Progress is reviewed during the engagement."), true);
+      const asksToMeet = /schedule regular meetings/i.test(question);
+      assert.equal(answer.reply.includes(companyInfo.phone), asksToMeet);
+      if (asksToMeet) assert.equal(answer.reply.includes(contactFollowUp()), true);
     });
   }
 

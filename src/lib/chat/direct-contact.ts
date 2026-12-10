@@ -71,6 +71,48 @@ function speaksAboutTheWork(text: string): boolean {
   return /\b(?:speak|talk)\b/.test(text) && /\b(?:project|progress|development|requirements|work)\b/.test(text);
 }
 
+const PRODUCT_SUBJECT =
+  /\b(?:crms?|erps?|websites?|web\s?apps?|web\s?applications?|mobiles?|androids?|ios|apps?|applications?|e-?commerce|woocommerces?|desktops?|shops?|stores?|clouds?|devops|ai|machine learning|llms?|blockchains?|softwares?|portals?|saas|platforms?|chatbots?)\b/;
+
+const TIMELINE_ASK =
+  /\b(?:how long|how much time|how soon|timelines?|durations?|time will it take|will it take|take to (?:build|develop|make|finish|complete)|delivery time)\b/;
+
+const PRICE_ASK =
+  /\b(?:pric\w*|costs?|quotes?|quotations?|budgets?|fees?|rates?|how much (?:does|do|will|would|is|are))\b/;
+
+const CADENCE_ASK =
+  /\b(?:twice|thrice|frequenc\w*|weekly|times? a week|a week|every week|how often|how frequently|updates?|progress)\b/;
+
+/**
+ * Remove the contact-request wording so a CRM, price, or timeline question
+ * in the same message is still visible.
+ */
+function withoutContactClauses(text: string): string {
+  return text
+    .replace(
+      /\bhow (?:can|do|to) (?:i|we) (?:contact|reach|connect|enquire|inquire|get in touch)\b(?:\s+(?:with|to))?(?:\s+(?:the|your|our))?(?:\s+(?:team|company|someone|somebody|you|office|codeyourlogic))?/g,
+      " ",
+    )
+    .replace(/\b(?:contact|reach|email|call)\b(?:\s+\w+){0,3}\b(?:team|company|someone|you|office)\b/g, " ")
+    .replace(/\b(?:phone|telephone|mobile|contact)\s+(?:no|number)\b/g, " ")
+    .replace(/\be ?mails?\b/g, " ")
+    .replace(/\b(?:get in touch|contact details|contact info|phone number|email address)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * The message asks for a service, a build, a price, or a timeline,
+ * not only for a phone number or a way to reach the team.
+ */
+export function hasSubstantiveRequest(text: string): boolean {
+  if (TIMELINE_ASK.test(text) || PRICE_ASK.test(text)) return true;
+  const rest = withoutContactClauses(text);
+  if (!rest) return false;
+  if (PRODUCT_SUBJECT.test(rest)) return true;
+  return /\b(?:build|develop|create|quotation|quote|project|services?|features?|modules?|process|integrat\w*)\b/.test(rest);
+}
+
 function asksToReachPeople(text: string): boolean {
   if (isTechnicalIntegration(text) || isProjectCommunication(text) || speaksAboutTheWork(text)) return false;
   if (/\bhow (?:can|do|to) i (?:contact|reach|connect|enquire|inquire|get in touch)\b/.test(text)) return true;
@@ -97,6 +139,8 @@ function asksToReachPeople(text: string): boolean {
 export function directContactKind(message: string): DirectContactKind | null {
   const text = normalizeContactText(message);
   if (!text || isTechnicalIntegration(text) || isProjectCommunication(text)) return null;
+  // A CRM, price, or timeline question in the same message must reach retrieval.
+  if (hasSubstantiveRequest(text)) return null;
   const phone = asksForPhone(text);
   const email = asksForEmail(text);
   if (phone && email) return "both";
@@ -104,6 +148,19 @@ export function directContactKind(message: string): DirectContactKind | null {
   if (email) return "email";
   if (asksToReachPeople(text)) return "both";
   return null;
+}
+
+/**
+ * The visitor asked for a phone, an email, or a way to reach the team.
+ * This stays true when the same message also asks about a service or a timeline,
+ * so the approved details can be added after that answer.
+ * A question about meeting cadence or project progress is not a request for the published number.
+ */
+export function visitorAskedForContact(message: string): boolean {
+  const text = normalizeContactText(message);
+  if (!text || isTechnicalIntegration(text) || CADENCE_ASK.test(text)) return false;
+  if (asksForPhone(text) || asksForEmail(text) || asksToReachPeople(text)) return true;
+  return /\b(?:meetings?|schedul\w*)\b/.test(text) && PEOPLE.test(text);
 }
 
 /** Approved contact details from `companyInfo`. No second copy of the phone or email. */

@@ -223,10 +223,19 @@ function lastSubject(history: readonly ConversationTurn[]): string {
   return "the previous question";
 }
 
+export function priorConversationTopic(history: readonly ConversationTurn[]): string | null {
+  if (history.length === 0) return null;
+  const topic = lastSubject(history);
+  if (!/\b(?:crm|erp|website|web|mobile|e-?commerce|service|app)\b/i.test(topic)) return null;
+  return topic;
+}
+
 function retrievalQuery(message: string, topic: string): string {
   const text = message.trim();
   let query: string;
-  if (/\b(?:prices?|pricing|costs?|how much)\b/i.test(text)) query = `Pricing for ${topic}`;
+  if (/\b(?:how long|how much time|how soon|timeline|duration|time will it take|will it take)\b/i.test(text)) {
+    query = `Timeline and duration for ${topic}`;
+  } else if (/\b(?:prices?|pricing|costs?|how much)\b/i.test(text)) query = `Pricing for ${topic}`;
   else if (/\btechnolog/i.test(text)) query = `Technologies used for ${topic}`;
   else if (/\bmodules?\b/i.test(text)) query = `Modules and features available for ${topic}`;
   else if (/\bfeatures?\b/i.test(text)) query = `Features available for ${topic}`;
@@ -244,6 +253,9 @@ function retrievalQuery(message: string, topic: string): string {
 }
 
 function attributeName(message: string): string | null {
+  if (/\b(?:how long|how much time|how soon|timeline|duration|time will it take|will it take)\b/i.test(message)) {
+    return "a confirmed duration";
+  }
   if (/\b(?:prices?|pricing|costs?|how much)\b/i.test(message)) return "pricing";
   if (/\btechnolog/i.test(message)) return "technology";
   if (/\bmodules?\b/i.test(message)) return "module";

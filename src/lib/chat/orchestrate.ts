@@ -5,12 +5,18 @@ import {
   isAmbiguousFollowUp,
   localContextDecision,
   messageNeedsPriorContext,
+  priorConversationTopic,
   selectConversationHistory,
   unavailableFollowUp,
   type ContextDecision,
   type ConversationTurn,
 } from "@/lib/chat/conversation-context";
-import { directContactKind, directContactReply } from "@/lib/chat/direct-contact";
+import {
+  directContactKind,
+  directContactReply,
+  visitorAskedForContact,
+  type DirectContactKind,
+} from "@/lib/chat/direct-contact";
 import {
   allowsGeneralExplanation,
   detectChatIntent,
@@ -22,6 +28,7 @@ import type { GroundedPrompt } from "@/lib/chat/prompts";
 import { buildGroundedPrompt } from "@/lib/chat/prompts";
 import {
   applyApprovedContactGuidance,
+  contactFollowUp,
   normalizeListLayout,
   CLARIFICATION_REPLY,
   MISSING_CONTEXT_REPLY,
@@ -31,6 +38,7 @@ import {
   replyForOutputProblem,
 } from "@/lib/chat/output";
 import type { ChatIntent } from "@/lib/chat/intents";
+import { companyInfo } from "@/data/site";
 import { KnowledgeError } from "@/lib/knowledge/errors";
 import type { RetrievalResult } from "@/lib/knowledge/types";
 
@@ -78,9 +86,36 @@ function assistantFor(intent: ChatIntent, text: string, action: ChatTurnAction):
   return { kind: "informational", intent, text };
 }
 
-function finish(action: ChatTurnAction, intent: ChatIntent, text: string): ChatAnswer {
+function replyAlreadyHasApprovedContact(text: string): boolean {
+  return text.includes(contactFollowUp()) || (text.includes(companyInfo.email) && text.includes(companyInfo.phone));
+}
+
+function withRequestedContact(text: string, wanted: boolean): string {
+  if (!wanted || replyAlreadyHasApprovedContact(text)) return text;
+  const separator = text.includes("\n") ? "\n\n" : " ";
+  return text ? `${text}${separator}${contactFollowUp()}` : contactFollowUp();
+}
+
+function contactReply(kind: DirectContactKind, message: string, history: readonly ConversationTurn[]): string {
+  const details = directContactReply(kind);
+  // A request for the phone or email stays a direct answer.
+  // "How can I connect with the team?" can name the subject already being discussed.
+  if (kind !== "both") return details;
+  const topic = priorConversationTopic(history);
+  if (!topic) return details;
+  if (/\b(?:phone|e-?mail|number)\b/i.test(message)) return details;
+  return `You can discuss ${topic} with the team. ${details}`;
+}
+
+function finish(
+  action: ChatTurnAction,
+  intent: ChatIntent,
+  text: string,
+  includeContact = false,
+): ChatAnswer {
   const guided = action === "ask_clarification" ? text : applyApprovedContactGuidance(text);
-  const visible = normalizeListLayout(guided);
+  const withContact = withRequestedContact(guided, includeContact);
+  const visible = normalizeListLayout(withContact);
   const assistant = assistantFor(intent, visible, action);
   return { reply: formatAssistantReply(assistant), action, assistant };
 }
@@ -115,8 +150,9 @@ export async function answerVisitorQuestion(
   const history = selectConversationHistory(context.history ?? [], message);
   const contact = directContactKind(message);
   if (contact) {
-    return finish("answer_from_knowledge", "CONTACT_REQUEST", directContactReply(contact));
+    return finish("answer_from_knowledge", "CONTACT_REQUEST", contactReply(contact, message, history));
   }
+  const includeContact = visitorAskedForContact(message);
 
   const decision = detectChatIntent(message);
   if (decision.action === "out_of_scope" || decision.action === "refuse") {
@@ -173,19 +209,24 @@ export async function answerVisitorQuestion(
   }
   const excerpts = retrieved.chunks.map((item) => item.text);
   if (
-    replyIntroducesUnsupportedClaim(parsed.text, excerpts) ||
     statesUnstatedProject(parsed.text, excerpts) ||
     affirmsUngroundedCompanyClaim(message, parsed.text, excerpts, history)
   ) {
-    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory));
+    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory), includeContact);
   }
-  const grounded = withoutUnsupportedCompanyClaims(parsed.text, excerpts);
+  const withoutConcreteClaims = replyIntroducesUnsupportedClaim(parsed.text, excerpts)
+    ? withoutUnsupportedConcreteClaims(parsed.text, excerpts)
+    : parsed.text;
+  if (replyIntroducesUnsupportedClaim(withoutConcreteClaims, excerpts)) {
+    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory), includeContact);
+  }
+  const grounded = withoutUnsupportedCompanyClaims(withoutConcreteClaims, excerpts);
   if (!grounded) {
-    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory));
+    return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory), includeContact);
   }
   const action: ChatTurnAction =
     decision.action === "answer_from_knowledge" ? decision.action : "answer_from_knowledge";
-  return finish(action, decision.intent, grounded);
+  return finish(action, decision.intent, grounded, includeContact);
 }
 
 function missingReply(message: string, history: readonly ConversationTurn[], dependsOnHistory: boolean): string {
@@ -203,6 +244,17 @@ const DENIAL =
  * excerpts do not support. A general explanation that does not make that claim
  * is kept, including when no excerpt was retrieved.
  */
+function withoutUnsupportedConcreteClaims(reply: string, excerpts: readonly string[]): string {
+  const lines = reply.split("\n").map((line) => {
+    const sentences = line
+      .split(/(?<=[.!?])[ \t]+/)
+      .map((sentence) => sentence.trim())
+      .filter((sentence) => sentence.length > 0 && !replyIntroducesUnsupportedClaim(sentence, excerpts));
+    return sentences.join(" ");
+  });
+  return lines.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 function withoutUnsupportedCompanyClaims(reply: string, excerpts: readonly string[]): string {
   const evidence = excerpts.join("\n");
   const evidenceLower = evidence.toLowerCase();
