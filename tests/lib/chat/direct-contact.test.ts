@@ -32,12 +32,35 @@ function stopped(content: string) {
 describe("direct contact answers", () => {
   const phoneQuestions = [
     "Phone number",
+    "Phone number /",
+    "phone number...",
+    "PHONE NUMBER",
+    "phone-number",
+    "Phone no",
     "Contact number",
+    "Mobile number",
     "What is your phone number?",
     "What is your contact number?",
+    "What's your number?",
+    "Can I get your number?",
+    "How can I call you?",
   ];
-  const emailQuestions = ["Email address", "What is your email?"];
-  const bothQuestions = ["How can I contact your company?", "How can I reach your team?"];
+  const emailQuestions = [
+    "Email address",
+    "What is your email?",
+    "Share your email.",
+    "Can I email your team?",
+  ];
+  const bothQuestions = [
+    "How can I contact your company?",
+    "How can I reach your team?",
+    "How to connect?",
+    "Connect?",
+    "I want to connect with your team.",
+    "How can I get in touch?",
+    "Can you share your contact details?",
+    "I want to speak to someone.",
+  ];
 
   for (const question of phoneQuestions) {
     it(`returns the approved phone number for "${question}" without retrieval or the answer model`, async () => {
@@ -102,6 +125,27 @@ describe("direct contact answers", () => {
       assert.equal(answer.reply.includes(companyInfo.email), true);
       assert.equal(answer.reply.includes(companyInfo.phone), true);
       assert.equal(answer.reply.includes("not available"), false);
+    });
+  }
+
+  const technicalConnections = [
+    "How do I connect React to an API?",
+    "How do I connect my website to a payment gateway?",
+  ];
+
+  for (const question of technicalConnections) {
+    it(`keeps a technical connection question on the answer path: "${question}"`, async () => {
+      let retrieved = 0;
+      const answer = await answerVisitorQuestion(question, {
+        retrieve: async () => {
+          retrieved += 1;
+          return result(question, [chunk("An API connects an application to another system.")]);
+        },
+        complete: async () => stopped("An API connects an application to another system."),
+      });
+      assert.equal(retrieved, 1);
+      assert.equal(answer.reply.includes(companyInfo.phone), false);
+      assert.equal(answer.action, "answer_from_knowledge");
     });
   }
 

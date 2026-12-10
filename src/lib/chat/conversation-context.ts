@@ -46,9 +46,14 @@ const DANGLING = /\b(that|this|it|those|them|these)\b/i;
 
 const BARE_REFERENCE = /^(?:what about (?:that|this)|explain that|and that)$/i;
 
-/** A short request to continue the latest subject, without naming a new one. */
+/**
+ * A short request to continue, illustrate, or examine the latest subject.
+ * A message that names its own subject is not forced into this path.
+ */
 const CONTINUATION =
-  /\b(more|examples?|elaborat\w*|use cases?|practically|in detail|look like)\b/i;
+  /\b(more|examples?|use cases?|elaborat\w*|explain|details?|continue|expand|further|practically|in detail|look like|benefits?|advantages?|purpose|features?|modules?|maintenance|security|customi[sz]\w*|options?|limitations?|components?|technolog\w*|help)\b/i;
+
+const SHORT_FOLLOW_UP = /^(?:yes|no|okay|ok|sure|why|how|continue|more|both|another|another one)[.?!]*$/i;
 
 export function selectConversationHistory(
   messages: ReadonlyArray<{ role: string; text: string }>,
@@ -82,22 +87,26 @@ export function messageNeedsPriorContext(message: string, history: readonly Conv
   const text = message.trim();
   if (introducesNamedConcept(text)) return false;
   const words = text.split(/\s+/).length;
+  if (SHORT_FOLLOW_UP.test(text.replace(/[.?!]+$/g, ""))) return true;
   if (DANGLING.test(text)) return true;
-  if (CONTINUATION.test(text) && words <= 12 && !hasOwnSubject(text)) return true;
-  if (/^(which|what|how)\b/i.test(text) && words <= 8 && !hasOwnSubject(text)) return true;
+  if (CONTINUATION.test(text) && words <= 14 && !hasOwnSubject(text)) return true;
+  if (/^(which|what|how|can|could|please|show|give|tell)\b/i.test(text) && words <= 10 && !hasOwnSubject(text)) return true;
   return false;
 }
 
 export function isAmbiguousFollowUp(message: string, history: readonly ConversationTurn[]): boolean {
   const text = message.replace(/\s+/g, " ").trim().replace(/[.?!]+$/g, "").toLowerCase();
   if (/\b(examples?|use cases?)\b/i.test(text)) return false;
+  const previousAssistant = [...history].reverse().find((turn) => turn.role === "assistant");
+  const openTopics = previousAssistant ? topicLabels(previousAssistant.text) : [];
+  const comparesOpenTopics =
+    /\b(?:both|compare|the other one|which one|previous option)\b/.test(text) && !hasOwnSubject(text);
+  if (comparesOpenTopics && openTopics.length >= 2) return true;
   const pronounFollowUp =
     BARE_REFERENCE.test(text) ||
     (/\b(that|this)\b/.test(text) && !hasOwnSubject(text) && text.split(/\s+/).length <= 8);
   if (!pronounFollowUp) return false;
-  const previousAssistant = [...history].reverse().find((turn) => turn.role === "assistant");
-  if (!previousAssistant) return false;
-  return topicLabels(previousAssistant.text).length >= 2;
+  return openTopics.length >= 2;
 }
 
 export function localContextDecision(message: string, history: readonly ConversationTurn[]): ContextDecision {

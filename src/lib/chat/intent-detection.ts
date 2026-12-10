@@ -211,11 +211,15 @@ export function asksForUnavailableCompanyFact(message: string): boolean {
 export function isCompanySpecificClaimQuestion(message: string): boolean {
   const text = normalized(message);
   return (
-    /\bdo you use\s+\S+/i.test(text) ||
+    /\bdo you use\b/i.test(text) ||
     /\bhave you built\b/i.test(text) ||
     /\bdoes your company\b/i.test(text) ||
+    /\bdo you (?:provide|offer)\b/i.test(text) ||
     /\bclient projects?\b/i.test(text) ||
-    /\b(?:delivery time|your timeline|project timeline)\b/i.test(text)
+    /\byour projects?\b/i.test(text) ||
+    /\b(?:delivery time|your timeline|project timeline)\b/i.test(text) ||
+    /\bhow long (?:does|do|would|will) (?:it|that|this|they|a project|the project|development)\b/i.test(text) ||
+    /\b(?:how much (?:does|do|would|will) (?:it|that|this|they)|what(?:'s| is) (?:the |your )?(?:price|cost)|(?:price|pricing|costs?)\b)/i.test(text)
   );
 }
 

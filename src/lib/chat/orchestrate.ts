@@ -173,7 +173,7 @@ export async function answerVisitorQuestion(
   if (
     replyIntroducesUnsupportedClaim(parsed.text, excerpts) ||
     statesUnstatedProject(parsed.text, excerpts) ||
-    affirmsUngroundedCompanyClaim(message, parsed.text, excerpts)
+    affirmsUngroundedCompanyClaim(message, parsed.text, excerpts, history)
   ) {
     return finish("missing_context", decision.intent, missingReply(message, history, dependsOnHistory));
   }
@@ -224,35 +224,50 @@ function unsupportedCompanySentence(sentence: string, evidence: string, evidence
 }
 
 const NAMED_TECHNOLOGY =
-  /\b(?:flutter|react(?:\s+native)?|next\.?js|node\.?js|aws|azure|gcp|angular|vue|kubernetes|docker|python|java)\b/i;
+  /\b(?:flutter|react(?:\s+native)?|next\.?js|node\.?js|aws|azure|gcp|angular|vue|kubernetes|docker|python|java|crm|seo|erp)\b/i;
+
+const AFFIRMS_COMPANY =
+  /\b(?:yes|we (?:do|use|offer|provide|build|develop|have)|our company|codeyourlogic)\b/i;
 
 /**
- * A follow-up can ask whether the company uses a technology that was only
- * explained in general. That explanation is not evidence.
+ * "Do you use it?" refers to a technology named earlier. That earlier explanation
+ * is not evidence the company uses it.
  */
-function affirmsUngroundedCompanyClaim(question: string, reply: string, excerpts: readonly string[]): boolean {
+function resolvedTechnology(question: string, history: readonly ConversationTurn[]): string | null {
+  const named = question.match(NAMED_TECHNOLOGY);
+  if (named) return named[0].toLowerCase();
+  if (!/\b(?:it|that|this|they|them|these|those|same)\b/i.test(question)) return null;
+  for (let index = history.length - 1; index >= 0; index -= 1) {
+    const found = history[index].text.match(NAMED_TECHNOLOGY);
+    if (found) return found[0].toLowerCase();
+  }
+  return null;
+}
+
+function affirmsUngroundedCompanyClaim(
+  question: string,
+  reply: string,
+  excerpts: readonly string[],
+  history: readonly ConversationTurn[],
+): boolean {
   if (!isCompanySpecificClaimQuestion(question) || DENIAL.test(reply)) return false;
   const evidence = excerpts.join("\n").toLowerCase();
-  const replyLower = reply.toLowerCase();
 
-  if (/\b(?:delivery time|your timeline|project timeline)\b/i.test(question)) {
+  if (/\b(?:delivery time|your timeline|project timeline|how long)\b/i.test(question)) {
     const statesTime = /\b(?:deliver(?:y|ed|s)?|weeks?|days?|months?|hours?)\b/i.test(reply);
     const evidenceHasTime = /\b(?:weeks?|days?|months?|hours?|timeline|deliver)\b/i.test(evidence);
     return statesTime && !evidenceHasTime;
   }
 
-  if (/\bclient projects?\b/i.test(question)) {
+  if (/\b(?:client projects?|your projects?)\b/i.test(question)) {
     const statesProject = /\b(?:client|case study|completed|project for)\b/i.test(reply);
     const evidenceHasProject = /\b(?:client|case study)\b/i.test(evidence);
     return statesProject && !evidenceHasProject;
   }
 
-  const named = question.match(NAMED_TECHNOLOGY);
-  if (!named) return false;
-  const token = named[0].toLowerCase();
-  const affirms = /\b(?:yes|we (?:do|use|offer|provide|build|develop|have)|our company|codeyourlogic)\b/i.test(reply);
-  if (!affirms) return false;
-  return replyLower.includes(token) && !evidence.includes(token);
+  const token = resolvedTechnology(question, history);
+  if (!token || !AFFIRMS_COMPANY.test(reply)) return false;
+  return !evidence.includes(token);
 }
 
 function statesUnstatedProject(reply: string, excerpts: readonly string[]): boolean {
@@ -273,10 +288,10 @@ async function resolveContext(
     if (decided.action === "retrieve" && decided.query.trim()) {
       return { action: "retrieve", query: decided.query.trim() };
     }
+    // A clear local subject is kept when the model calls the follow-up standalone
+    // or ambiguous. Its retrieve query is used only when it names a subject.
+    if (local.action === "retrieve") return local;
     if (decided.action === "standalone") return decided;
-    // The model may call a clear example or elaboration ambiguous after a reply
-    // that lists several offerings. Keep searching the latest subject.
-    if (decided.action === "clarify" && local.action === "retrieve") return local;
   } catch {
     // The local rewrite below keeps the turn on the current question.
   }
