@@ -76,7 +76,7 @@ function visibleLinkText(href: string): string {
 }
 
 /** Turns bare URLs and emails into Markdown links. Existing labels such as "this link" are replaced by the URL. */
-function prepareChatMarkdown(text: string): string {
+export function prepareChatMarkdown(text: string): string {
   const holders: string[] = [];
   const hold = (value: string) => {
     holders.push(value);

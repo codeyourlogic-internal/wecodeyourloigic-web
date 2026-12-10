@@ -95,14 +95,66 @@ export function normalizeListLayout(text: string): string {
     .join("");
 }
 
-function normalizeListParagraph(paragraph: string): string {
-  if (/\n\s*\d+\.\s/.test(paragraph)) return paragraph;
+/** A bullet that starts a labeled item, not a hyphen inside cross-platform or e-commerce. */
+const INLINE_BULLET =
+  /(?:^|[ \t])([-*•])[ \t]+(?=(?:\*\*)?[A-Z][A-Za-z0-9+.#-]*(?:[ \t]+[A-Z][A-Za-z0-9+.#-]*){0,5}:)/g;
+
+const BOLD_LABEL = /\*\*[A-Z][^:*\n]{1,40}:\*\*/g;
+
+function lineStart(text: string, index: number): boolean {
+  const before = text.slice(0, index);
+  return before.trim() === "" || before.endsWith("\n");
+}
+
+function splitMarkedItems(paragraph: string, pattern: RegExp, toItem: (raw: string) => string): string | null {
+  const hits = [...paragraph.matchAll(pattern)];
+  if (hits.length < 2 || hits[0].index === undefined) return null;
+  if (hits.every((hit) => lineStart(paragraph, hit.index ?? 0))) return null;
+  const start = hits[0].index + (paragraph[hits[0].index] === " " || paragraph[hits[0].index] === "\t" ? 1 : 0);
+  const intro = paragraph.slice(0, start).trim();
+  const items = hits.map((hit, index) => {
+    const from = hit.index ?? 0;
+    const to = index + 1 < hits.length ? (hits[index + 1].index ?? paragraph.length) : paragraph.length;
+    return toItem(paragraph.slice(from, to).trim());
+  });
+  const list = items.join("\n");
+  return intro ? `${intro}\n\n${list}` : list;
+}
+
+function asBullet(raw: string): string {
+  return raw.replace(/^[ \t]*[-*•][ \t]+/, "- ").replace(/^•[ \t]+/, "- ");
+}
+
+function splitInlineBullets(paragraph: string): string | null {
+  return splitMarkedItems(paragraph, INLINE_BULLET, asBullet);
+}
+
+function splitBoldLabels(paragraph: string): string | null {
+  const labels = [...paragraph.matchAll(BOLD_LABEL)];
+  if (labels.length < 2 || labels.some((label) => label.index === undefined)) return null;
+  const alreadyBulleted = paragraph.split("\n").filter((line) => /^\s*[-*]\s+\*\*/.test(line)).length;
+  if (alreadyBulleted >= labels.length) return null;
+  if (labels.every((label) => lineStart(paragraph, label.index ?? 0))) return null;
+  const start = labels[0].index ?? 0;
+  const intro = paragraph.slice(0, start).trim().replace(/[-–—:;]\s*$/, "").trim();
+  const items = labels.map((label, index) => {
+    const from = label.index ?? 0;
+    const to = index + 1 < labels.length ? (labels[index + 1].index ?? paragraph.length) : paragraph.length;
+    const body = paragraph.slice(from, to).trim().replace(/^\s*[-–—]\s*/, "");
+    return `- ${body}`;
+  });
+  const list = items.join("\n");
+  return intro ? `${intro}\n\n${list}` : list;
+}
+
+function splitInlineNumbers(paragraph: string): string | null {
+  if (/\n\s*\d+\.\s/.test(paragraph)) return null;
   const pattern = /(?:^|\s)(\d+)\.\s+(?=[A-Z])/g;
   const hits = [...paragraph.matchAll(pattern)];
-  if (hits.length < 2) return paragraph;
+  if (hits.length < 2 || hits[0].index === undefined) return null;
   const numbers = hits.map((hit) => Number(hit[1]));
   const consecutive = numbers[0] === 1 && numbers.every((number, index) => number === index + 1);
-  if (!consecutive || hits[0].index === undefined) return paragraph;
+  if (!consecutive) return null;
   const start = hits[0].index + (paragraph[hits[0].index] === " " ? 1 : 0);
   const intro = paragraph.slice(0, start).trim();
   const items = hits.map((hit, index) => {
@@ -112,6 +164,16 @@ function normalizeListParagraph(paragraph: string): string {
   });
   const list = items.join("\n");
   return intro ? `${intro}\n\n${list}` : list;
+}
+
+function normalizeListParagraph(paragraph: string): string {
+  const bullets = paragraph.replace(/(^|\n)[ \t]*•[ \t]+/g, "$1- ");
+  const listed = splitInlineBullets(bullets) ?? bullets;
+  const labeled = listed
+    .split("\n")
+    .map((line) => splitBoldLabels(line) ?? line)
+    .join("\n");
+  return splitInlineNumbers(labeled) ?? labeled;
 }
 
 export const OUT_OF_SCOPE_REPLY =

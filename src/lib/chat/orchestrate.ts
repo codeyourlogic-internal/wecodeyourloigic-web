@@ -206,16 +206,19 @@ const DENIAL =
 function withoutUnsupportedCompanyClaims(reply: string, excerpts: readonly string[]): string {
   const evidence = excerpts.join("\n");
   const evidenceLower = evidence.toLowerCase();
-  const kept = reply
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.trim())
-    .filter(
-      (sentence) =>
-        sentence.length > 0 &&
-        !unsupportedCompanySentence(sentence, evidence, evidenceLower) &&
-        !unsupportedProcessCommitment(sentence, evidenceLower),
-    );
-  return kept.join(" ").trim();
+  const lines = reply.split("\n").map((line) => {
+    const sentences = line
+      .split(/(?<=[.!?])[ \t]+/)
+      .map((sentence) => sentence.trim())
+      .filter(
+        (sentence) =>
+          sentence.length > 0 &&
+          !unsupportedCompanySentence(sentence, evidence, evidenceLower) &&
+          !unsupportedProcessCommitment(sentence, evidenceLower),
+      );
+    return sentences.join(" ");
+  });
+  return lines.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 const HEDGED_PROCESS =

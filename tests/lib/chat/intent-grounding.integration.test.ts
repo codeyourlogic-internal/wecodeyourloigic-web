@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
 import { companyInfo } from "@/data/site";
+import { prepareChatMarkdown } from "@/components/chat/ChatWidget";
 import { answerVisitorQuestion, type ChatOrchestratorDependencies } from "@/lib/chat/orchestrate";
 import { MISSING_CONTEXT_REPLY, OUT_OF_SCOPE_REPLY, contactFollowUp, normalizeListLayout } from "@/lib/chat/output";
 import type { RetrievalResult, RetrievedChunk } from "@/lib/knowledge/types";
@@ -222,6 +227,94 @@ describe("answer list formatting", () => {
   it("keeps separate paragraphs", () => {
     const prose = "A CRM stores customer records.\n\nIt can also track the sales pipeline.";
     assert.equal(normalizeListLayout(prose), prose);
+  });
+});
+
+const SERVICES_ANSWER = [
+  "CodeYourLogic provides a variety of services, including:",
+  "",
+  "- **Web Development:** High-performance web applications, including e-commerce platforms and custom portals. More details can be found at https://codeyourlogic.com/services/web-development/. - **Mobile Development:** Native and cross-platform apps for iOS and Android, with offerings in e-commerce, fintech, and more. Check out https://codeyourlogic.com/services/mobile-development/ for specifics.",
+].join("\n");
+
+function renderedItems(markdown: string): { items: number; html: string } {
+  const html = renderToStaticMarkup(
+    createElement(ReactMarkdown, { remarkPlugins: [remarkBreaks] }, prepareChatMarkdown(markdown)),
+  );
+  return { items: html.match(/<li\b/g)?.length ?? 0, html };
+}
+
+describe("service list formatting", () => {
+  it("puts Web Development and Mobile Development in separate bullets, including the reported services answer", async () => {
+    const run = harness(SERVICES_ANSWER, SERVICES_ANSWER);
+    const answer = await answerVisitorQuestion("What services do you provide?", run.dependencies);
+    assert.match(answer.reply, /\n- \*\*Web Development:\*\*/);
+    assert.match(answer.reply, /\n- \*\*Mobile Development:\*\*/);
+    assert.equal(answer.reply.includes("development/. - **Mobile Development:**"), false);
+    assert.match(answer.reply, /https:\/\/codeyourlogic\.com\/services\/web-development\//);
+    assert.match(answer.reply, /https:\/\/codeyourlogic\.com\/services\/mobile-development\//);
+    const rendered = renderedItems(answer.reply);
+    assert.equal(rendered.items >= 2, true);
+    assert.match(rendered.html, /href="https:\/\/codeyourlogic\.com\/services\/web-development\//);
+    assert.match(rendered.html, /href="https:\/\/codeyourlogic\.com\/services\/mobile-development\//);
+    assert.equal(rendered.html.includes("development/. -"), false);
+  });
+
+  it("keeps a model list that is already one service per line", async () => {
+    const reply = [
+      "CodeYourLogic provides the following services:",
+      "",
+      "- **Web Development:** Custom portals.",
+      "- **Mobile Development:** Native and cross-platform apps.",
+      "- **Cloud Solutions:** Hosting and deployment.",
+      "",
+      "Tell us which one you want to explore.",
+    ].join("\n");
+    const run = harness(reply, reply);
+    const answer = await answerVisitorQuestion("What services do you provide?", run.dependencies);
+    assert.equal(answer.reply, reply);
+    assert.equal(renderedItems(answer.reply).items, 3);
+  });
+
+  it("separates features, technologies, and a closing paragraph", async () => {
+    const raw = [
+      "A web build can include: - **Catalog:** Product pages. - **Checkout:** Payment flow.",
+      "",
+      "Technologies include **React:** the interface. **Node:** the API.",
+      "",
+      "Ask which part you want next.",
+    ].join("\n");
+    const run = harness(raw, raw);
+    const answer = await answerVisitorQuestion("What can a website include?", run.dependencies);
+    assert.match(answer.reply, /\n- \*\*Catalog:\*\*/);
+    assert.match(answer.reply, /\n- \*\*Checkout:\*\*/);
+    assert.match(answer.reply, /\n- \*\*React:\*\*/);
+    assert.match(answer.reply, /\n- \*\*Node:\*\*/);
+    assert.match(answer.reply, /Ask which part you want next\./);
+    assert.equal(renderedItems(answer.reply).items >= 4, true);
+  });
+
+  it("keeps headings, sections, and ordinary prose through the final reply", async () => {
+    const sections = ["## Web", "", "- Portals", "", "## Mobile", "", "- Apps"].join("\n");
+    const prose =
+      "We build cross-platform and end-to-end products on-demand, including e-commerce. Version 2.0 costs 1.5 times as much. The date is 10. 12. 2026. See item 1 in the notes and item 2 in the appendix.";
+    const sectioned = await answerVisitorQuestion("What services do you provide?", harness(sections, sections).dependencies);
+    const plain = await answerVisitorQuestion("What is a website?", harness(prose, prose).dependencies);
+    assert.equal(sectioned.reply, sections);
+    assert.equal(renderedItems(sectioned.reply).items, 2);
+    assert.equal(plain.reply, prose);
+  });
+
+  it("splits inline bullets, bullet glyphs, and numbered steps without touching prose", () => {
+    const hyphenated = "- Web Development: Portals. - Mobile Development: Apps.";
+    const glyphs = "• Web Development: Portals. • Mobile Development: Apps.";
+    const steps = "1. Discovery. 2. Design. 3. Development.";
+    const prose = "We build cross-platform and end-to-end products on-demand. Version 2.0 costs 1.5 times as much. The date is 10. 12. 2026. See item 1 in the notes and item 2 in the appendix.";
+    const sections = "## Web\n\n- Portals\n\n## Mobile\n\n- Apps";
+    assert.match(normalizeListLayout(hyphenated), /^- Web Development: Portals\.\n- Mobile Development: Apps\.$/);
+    assert.match(normalizeListLayout(glyphs), /^- Web Development: Portals\.\n- Mobile Development: Apps\.$/);
+    assert.match(normalizeListLayout(steps), /^1\. Discovery\.\n2\. Design\.\n3\. Development\.$/);
+    assert.equal(normalizeListLayout(prose), prose);
+    assert.equal(normalizeListLayout(sections), sections);
   });
 });
 
