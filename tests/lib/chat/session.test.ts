@@ -250,7 +250,7 @@ describe("chat session store", () => {
 
 describe("POST /api/chat session limit", () => {
   it("sets a secure session cookie when the first message is accepted", async () => {
-    const response = await post("Hello");
+    const response = await post("What services do you provide?");
     const header = cookieHeader(response);
     const body = (await response.json()) as {
       success: boolean;
@@ -296,7 +296,7 @@ describe("POST /api/chat session limit", () => {
   });
 
   it("keeps the same session counter across a later request", async () => {
-    const first = await post("Hello");
+    const first = await post("What services do you provide?");
     const cookie = cookiePair(first);
     const second = await post("Again", cookie);
     const body = (await second.json()) as { session: { used: number } };
@@ -328,7 +328,7 @@ describe("POST /api/chat session limit", () => {
   it("answers message 30 normally and reports that the limit is reached", async () => {
     let cookie: string | undefined;
     for (let count = 0; count < 29; count += 1) {
-      const response = await post("Hello", cookie);
+      const response = await post("What services do you provide?", cookie);
       cookie = cookiePair(response);
     }
     const beforeRetrieve = retrieveCalls;
@@ -357,7 +357,7 @@ describe("POST /api/chat session limit", () => {
   it("rejects message 31 before retrieval or the chat model", async () => {
     let cookie: string | undefined;
     for (let count = 0; count < 30; count += 1) {
-      const response = await post("Hello", cookie);
+      const response = await post("What services do you provide?", cookie);
       cookie = cookiePair(response);
     }
     const beforeRetrieve = retrieveCalls;
@@ -392,7 +392,7 @@ describe("POST /api/chat session limit", () => {
     assert.equal(invalid.status, 400);
     assert.equal(cookieHeader(invalid), "");
     assert.deepEqual(store.ids(), []);
-    const response = await post("Hello");
+    const response = await post("What services do you provide?");
     const body = (await response.json()) as { session: { used: number } };
     assert.equal(body.session.used, 1);
   });
@@ -400,7 +400,7 @@ describe("POST /api/chat session limit", () => {
   it("accepts one concurrent request and rejects the other at the boundary", async () => {
     let cookie: string | undefined;
     for (let count = 0; count < 29; count += 1) {
-      const response = await post("Hello", cookie);
+      const response = await post("What services do you provide?", cookie);
       cookie = cookiePair(response);
     }
     const beforeRetrieve = retrieveCalls;
@@ -496,7 +496,7 @@ describe("POST /api/chat session limit", () => {
         return null;
       },
     });
-    const response = await post("Hello");
+    const response = await post("What services do you provide?");
     const body = (await response.json()) as { error?: string };
     assert.equal(response.status, 500);
     assert.equal(body.error, "INTERNAL_ERROR");
@@ -505,7 +505,7 @@ describe("POST /api/chat session limit", () => {
   });
 
   it("replaces an invalid session cookie and does not treat it as an existing counter", async () => {
-    const response = await post("Hello", `${CHAT_SESSION_COOKIE}=not-a-session`);
+    const response = await post("What services do you provide?", `${CHAT_SESSION_COOKIE}=not-a-session`);
     const pair = cookiePair(response);
     assert.equal(pair.endsWith("not-a-session"), false);
     assert.match(sessionIdFromPair(pair), /^[0-9a-f-]{36}$/i);

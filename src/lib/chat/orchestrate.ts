@@ -17,6 +17,7 @@ import {
   visitorAskedForContact,
   type DirectContactKind,
 } from "@/lib/chat/direct-contact";
+import { conversationalKind, conversationalReply } from "@/lib/chat/greeting";
 import {
   allowsGeneralExplanation,
   detectChatIntent,
@@ -148,6 +149,10 @@ export async function answerVisitorQuestion(
   context: AnswerContext = {},
 ): Promise<ChatAnswer> {
   const history = selectConversationHistory(context.history ?? [], message);
+  const talk = conversationalKind(message);
+  if (talk) {
+    return finish("answer_from_knowledge", "UNKNOWN", conversationalReply(talk, message));
+  }
   const contact = directContactKind(message);
   if (contact) {
     return finish("answer_from_knowledge", "CONTACT_REQUEST", contactReply(contact, message, history));
