@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import { useTranslation } from "react-i18next";
@@ -309,14 +309,26 @@ export function ChatWidget() {
           aria-labelledby={titleId}
           aria-busy={sending}
           data-chat-panel=""
-          className="flex w-full max-w-none flex-col overflow-hidden border-0 bg-white max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-screen max-md:rounded-none max-md:supports-[height:100dvh]:h-dvh md:h-[min(32rem,calc(100dvh-7.5rem))] md:w-[min(24rem,calc(100vw-2rem))] md:rounded-2xl md:border md:border-zinc-200 md:shadow-2xl"
+          className="flex w-full max-w-none flex-col overflow-hidden border-0 bg-white max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-screen max-md:rounded-none max-md:supports-[height:100dvh]:h-dvh md:h-[min(32rem,calc(100dvh-8.5rem))] md:w-[min(24rem,calc(100vw-2rem))] md:rounded-2xl md:border md:border-zinc-200 md:shadow-2xl"
         >
           <header className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] sm:px-4 md:py-3 md:pt-3">
-            <div className="min-w-0 leading-tight">
-              <h2 id={titleId} className="truncate text-sm font-semibold text-zinc-900">
-                {t("chat.title")}
-              </h2>
-              <p className="truncate text-xs text-zinc-500">{t("chat.subtitle")}</p>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-orange-600" aria-hidden="true">
+                <img
+                  src="/images/chat/cyl-assistant.png"
+                  alt=""
+                  width={512}
+                  height={512}
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </span>
+              <div className="min-w-0 leading-tight">
+                <h2 id={titleId} className="truncate text-sm font-semibold text-zinc-900">
+                  {t("chat.title")}
+                </h2>
+                <p className="truncate text-xs text-zinc-500">{t("chat.subtitle")}</p>
+              </div>
             </div>
             <button
               type="button"
@@ -426,7 +438,7 @@ export function ChatWidget() {
         ref={launcherRef}
         type="button"
         className={cn(
-          "flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)] transition-transform hover:scale-105 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2",
+          "relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)] transition-transform hover:scale-105 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2",
           open && "max-md:hidden",
         )}
         aria-label={open ? t("chat.close") : t("chat.open")}
@@ -434,7 +446,18 @@ export function ChatWidget() {
         aria-controls={panelId}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+        {open ? (
+          <X className="h-6 w-6" />
+        ) : (
+          <img
+            src="/images/chat/cyl-assistant.png"
+            alt=""
+            width={512}
+            height={512}
+            draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          />
+        )}
       </button>
     </div>
   );

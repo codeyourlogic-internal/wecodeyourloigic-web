@@ -11,7 +11,7 @@ export function FloatingContactButtons() {
 
   return (
     <div
-      className="fixed bottom-[max(5rem,env(safe-area-inset-bottom,0px))] right-4 z-50 flex flex-col items-center gap-3 sm:bottom-[max(5.25rem,env(safe-area-inset-bottom,0px))] sm:right-6"
+      className="fixed bottom-[max(6rem,env(safe-area-inset-bottom,0px))] right-4 z-50 flex flex-col items-center gap-3 sm:bottom-[max(6.25rem,env(safe-area-inset-bottom,0px))] sm:right-6"
       aria-label={t("common.floatingContact")}
     >
       <a
