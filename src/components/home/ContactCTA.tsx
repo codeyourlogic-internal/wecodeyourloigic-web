@@ -18,11 +18,11 @@ export function ContactCTA() {
           <div className="relative overflow-hidden rounded-3xl border border-white/10 p-10 md:p-16 lg:p-20 text-center">
             <Image
               src="/images/Frame.png"
-              alt="Contact CodeYourLogic for custom software development and engineering services"
+              alt="Contact CodeYourLogic to hire dedicated developers or start a custom software project"
               fill
               sizes="(max-width: 1280px) 100vw, 1280px"
               className="object-cover object-center"
-              title="Start your software project"
+              title="Hire developers or start a development project"
             />
             <div className="absolute inset-0 bg-black/35" aria-hidden />
             <div className="relative z-10 mx-auto max-w-3xl">
@@ -38,14 +38,23 @@ export function ContactCTA() {
                 {t("cta.subtitle")}
               </p>
 
-              <div className="mt-9 flex justify-center">
-                <Link href="/contact" data-track="footer_cta_primary" data-track-location="home_contact_cta">
+              <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                <Link href="/contact?interest=hire" data-track="footer_cta_primary" data-track-location="home_contact_cta">
                   <Button
                     size="lg"
-                    className="rounded-lg min-w-[240px] bg-orange-600 hover:bg-orange-500 shadow-lg shadow-orange-600/40"
+                    className="rounded-lg min-w-[200px] bg-orange-600 hover:bg-orange-500 shadow-lg shadow-orange-600/40"
                   >
                     {t("cta.button")}
                     <ArrowRight className="h-5 w-5" />
+                  </Button>
+                </Link>
+                <Link href="/contact" data-track="footer_cta_secondary" data-track-location="home_contact_cta">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="rounded-lg min-w-[200px] border-white/80 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  >
+                    {t("cta.secondary")}
                   </Button>
                 </Link>
               </div>

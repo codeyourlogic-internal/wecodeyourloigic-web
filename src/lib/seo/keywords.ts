@@ -2,11 +2,15 @@
 
 export const PAGE_KEYWORDS: Record<string, string[]> = {
   home: [
+    "hire dedicated developers",
+    "hire software developers",
+    "staff augmentation developers",
+    "dedicated development team",
+    "offshore developers India",
     "software development company",
     "custom software development company",
     "best software development company",
     "software development agency",
-    "hire software developers",
     "hire software development company",
     "outsourced software development",
     "offshore software development company",

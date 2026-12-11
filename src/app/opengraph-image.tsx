@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
-export const alt = "CodeYourLogic — Enterprise Software Engineering";
+export const alt = "CodeYourLogic — Hire Dedicated Developers and Custom Software";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -54,7 +54,7 @@ export default function OgImage() {
             lineHeight: 1.4,
           }}
         >
-          Enterprise Software Engineering & Digital Transformation
+          Hire Developers & Build Custom Software
         </div>
       </div>
     ),

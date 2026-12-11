@@ -10,17 +10,17 @@
     "contact": "Contact"
   },
   "hero": {
-    "badge": "Enterprise Software Engineering",
-    "title": "Stop Managing Your Business with Disconnected Tools. Start Growing with Smarter Software.",
+    "badge": "Hire Developers & Custom Software",
+    "title": "Hire Dedicated Developers or Build Custom Software.",
     "titleHighlight": "",
-    "subtitle": "Build custom CRM, ERP, automation, and software solutions designed around the way your business works.",
-    "ctaPrimary": "Start Your Project",
-    "ctaSecondary": "See Our Work",
+    "subtitle": "Staff your team with vetted frontend, backend, mobile, and full-stack engineers, or engage us to engineer web, mobile, desktop, cloud, and AI products end to end.",
+    "ctaPrimary": "Hire Developers",
+    "ctaSecondary": "Start a Development Project",
     "highlights": [
-      "Custom web development and SaaS platforms that convert visitors into customers",
-      "Mobile app development for iOS and Android that puts your brand in every pocket",
-      "Cloud DevOps, AI automation and blockchain solutions that cut cost and risk",
-      "Hire dedicated developers or full product teams with transparent delivery"
+      "Dedicated frontend, backend, mobile, and full-stack developers ready to join your team",
+      "Custom product engineering for web, mobile, desktop, cloud, AI, and business systems",
+      "Full-time, part-time, or project-based engagement — scale seats or ship a full build",
+      "One partner for staff augmentation and owned product delivery"
     ]
   },
   "stats": {
@@ -42,46 +42,46 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "Our Process",
-    "title": "How We Help Your Business Grow",
-    "fullProcess": "See the full cycle from discovery to maintenance",
+    "eyebrow": "How we work",
+    "title": "Hire developers or build the product — same partner",
+    "fullProcess": "See the full delivery cycle",
     "steps": {
       "discover": {
-        "title": "Discover & Strategize",
-        "desc": "We analyze your business goals, target audience, and market challenges. Our team conducts a deep-dive discovery session to define the product roadmap, technology stack, and MVP scope — ensuring every feature drives real business value."
+        "title": "Share Your Need",
+        "desc": "Tell us whether you need dedicated developers on your team, a product engineered for you, or both. We clarify roles, stack, scope, and engagement so matching and planning stay accurate."
       },
       "design": {
-        "title": "Design & Prototype",
-        "desc": "Our UI/UX designers create intuitive, conversion-optimized interfaces. You get interactive prototypes to test with real users before a single line of code is written — reducing risk and ensuring product-market fit from day one."
+        "title": "Match Talent or Shape the Product",
+        "desc": "We shortlist vetted engineers for you to interview, or we design architecture, UX, and a delivery plan. You choose who joins and how we build — no black-box team, no surprise scope."
       },
       "build": {
-        "title": "Build & Launch",
-        "desc": "Senior engineers build your product using agile sprints with weekly demos. Development is followed by dedicated QA and production deployment. You see progress every week. Full QA, security review, and deployment are part of this stage — not extras after coding."
+        "title": "Onboard or Engineer",
+        "desc": "Dedicated developers join your tools, rituals, and timeline. Or our product team builds, tests, and ships web, mobile, desktop, cloud, and AI software with weekly visibility."
       },
       "scale": {
-        "title": "Scale & Optimize",
-        "desc": "Post-launch we monitor performance, optimize for speed and conversion, scale infrastructure as usage grows, and provide maintenance so the product stays healthy. Home-page outcome examples are marketing descriptors, not contractual SLAs."
+        "title": "Scale and Ship",
+        "desc": "Add or reduce seats as the roadmap changes, or grow the product after launch. Dedicated developers stay with your team; custom software stays yours to own and extend."
       }
     }
   },
   "homePortfolio": {
-    "eyebrow": "Solutions That Drive Growth",
-    "title": "Choose the solution that fits your business",
-    "subtitle": "Business systems, custom products, or extra engineering capacity — start with the outcome you need.",
+    "eyebrow": "What we offer",
+    "title": "Hire dedicated developers or build custom software",
+    "subtitle": "Staff augmentation and product engineering are both first-class offerings — choose the path that fits, or combine them.",
     "explore": "Explore More",
     "viewAll": "View All Services",
     "categories": {
       "business": {
         "title": "Business Management Software",
-        "desc": "Manage your customers, sales, inventory and business operations with custom CRM and ERP solutions."
+        "desc": "Custom CRM and ERP for customers, sales, inventory, and operations — built around how your business works."
       },
       "custom": {
         "title": "Custom Software Development",
-        "desc": "Build scalable digital products and custom applications tailored to your business requirements."
+        "desc": "We engineer web, mobile, desktop, cloud, AI, and business systems when you want an owned product — not only extra seats."
       },
       "dedicated": {
         "title": "Dedicated Developers",
-        "desc": "Extend your engineering capabilities with skilled developers and dedicated development teams."
+        "desc": "Hire frontend, backend, mobile, full-stack, DevOps, AI, design, and QA specialists who join your team and ship on your timeline."
       }
     }
   },
@@ -151,7 +151,7 @@
   "homeClients": {
     "eyebrow": "Our Clients",
     "title": "Companies we have worked with",
-    "subtitle": "Trusted by teams who need reliable software engineering partners.",
+    "subtitle": "Trusted by teams that needed dedicated developers, custom software, or both.",
     "visitSite": "Visit website",
     "previous": "Previous",
     "next": "Next"
@@ -1555,15 +1555,15 @@
     }
   },
   "cta": {
-    "badge": "FREE CONSULTATION AVAILABLE",
-    "title": "Ready to Transform Your Business?",
-    "subtitle": "Partner with 50+ companies worldwide who trusted us to build scalable, revenue-generating software. From startups to enterprises - we deliver technology that drives real growth. Schedule a free consultation with our experts today.",
-    "button": "Get Your Free Consultation",
-    "secondary": "View Our Work",
+    "badge": "HIRE OR BUILD",
+    "title": "Ready to hire developers or start a build?",
+    "subtitle": "Tell us the roles you need on your team, or the product you want engineered. We will map dedicated talent, a delivery team, or both.",
+    "button": "Hire Developers",
+    "secondary": "Start a Development Project",
     "trust": [
       "No commitment required",
       "Response within 24 hours",
-      "Expert engineers on the call"
+      "Hire talent or ship a product"
     ]
   },
   "technologies": {
@@ -1751,8 +1751,8 @@
   },
   "seo": {
     "home": {
-      "title": "Custom Software Development Company | CodeYourLogic",
-      "description": "Custom software company for web, mobile, CRM and ERP, cloud, AI, blockchain, and WooCommerce. CodeYourLogic engineers for startups and enterprises worldwide."
+      "title": "Hire Dedicated Developers & Custom Software | CodeYourLogic",
+      "description": "Hire dedicated developers or build custom software — web, mobile, desktop, cloud, and AI. CodeYourLogic engineers for startups and enterprises worldwide."
     },
     "services": {
       "title": "Custom Software Development Services | CodeYourLogic",
@@ -1913,14 +1913,14 @@
     "company": {
       "eyebrow": "Company knowledge",
       "badge": "About CodeYourLogic",
-      "title": "Software engineering partner for custom digital products",
-      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — or embeds dedicated engineers on your team.",
+      "title": "Software engineering partner for custom products and dedicated developers",
+      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — and embeds dedicated engineers on your team.",
       "positioning": "Enterprise software engineering with transparent delivery: full product teams or dedicated developers.",
       "profileTitle": "Who CodeYourLogic is",
-      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms.",
+      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms — and we provide dedicated developers who join your team.",
       "whoWeServe": "We work with startups, growing businesses, and enterprises that need custom software or dedicated engineering capacity — worldwide, with headquarters in Adityapur, India.",
       "legalNote": "Legal name: CodeYourLogic Pvt Ltd. CodeYourLogic® is a registered trademark of CodeYourLogic Pvt Ltd.",
-      "homeTitle": "A technology partner for building and scaling products",
+      "homeTitle": "A technology partner for custom software and dedicated developers",
       "homeSubtitle": "Authoritative company facts — services, delivery, industries, and how to engage — in crawlable form.",
       "readMore": "Read company knowledge",
       "cta": "Start a conversation",
@@ -2091,7 +2091,7 @@
         },
         {
           "q": "How does the development process work?",
-          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home and service pages show condensed or service-specific views of the same cycle."
+          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home-page cards summarize both hiring dedicated developers and building custom software; service pages adapt the same stages."
         }
       ]
     },
@@ -2117,7 +2117,7 @@
         },
         "deliveryProcess": {
           "term": "Delivery process",
-          "def": "The company-wide path from discovery through maintenance. Homepage cards (Discover, Design, Build, Scale) summarize this cycle; service pages adapt the same stages."
+          "def": "The company-wide path from discovery through maintenance. Homepage cards summarize how we hire dedicated developers and how we engineer products; service pages adapt the same stages."
         },
         "enterpriseEngineering": {
           "term": "Enterprise software engineering",
@@ -2143,7 +2143,7 @@
     "open": "Open chat",
     "close": "Close chat",
     "title": "CodeYourLogic",
-    "welcome": "Hi, I'm the CodeYourLogic assistant. Ask me about our services, how a project starts, or how to reach the team.",
+    "welcome": "Hi, I'm the CodeYourLogic assistant. Ask me about hiring dedicated developers, custom software services, or how to reach the team.",
     "placeholder": "Type a message",
     "send": "Send",
     "sending": "Sending...",
