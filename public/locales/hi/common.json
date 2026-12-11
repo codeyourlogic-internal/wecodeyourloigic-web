@@ -10,17 +10,17 @@
     "industries": "Industries"
   },
   "hero": {
-    "badge": "डेडिकेटेड डेवलपर्स हायर करें",
-    "title": "डेवलपर्स चाहिए? अपनी टीम में डेडिकेटेड इंजीनियर्स शामिल करें।",
+    "badge": "डेडिकेटेड डेवलपर्स और कस्टम सॉफ़्टवेयर",
+    "title": "डेडिकेटेड डेवलपर्स हायर करें या कस्टम सॉफ़्टवेयर बनाएँ।",
     "titleHighlight": "",
-    "subtitle": "जब आपकी कंपनी डेवलपर्स ढूँढ रही हो, हम जाँचे हुए फ्रंटएंड, बैकएंड, मोबाइल और फुल-स्टैक इंजीनियर्स देते हैं, जो आपके वर्कफ़्लो में जुड़ते हैं और आपकी टाइमलाइन पर डिलीवर करते हैं।",
+    "subtitle": "जाँचे हुए फ्रंटएंड, बैकएंड, मोबाइल और फुल-स्टैक इंजीनियर्स अपनी टीम में जोड़ें, या वेब, मोबाइल, डेस्कटॉप, क्लाउड और AI प्रोडक्ट एंड-टू-एंड बनवाने के लिए हमें एंगेज करें।",
     "ctaPrimary": "डेवलपर्स हायर करें",
-    "ctaSecondary": "उपलब्ध रोल देखें",
+    "ctaSecondary": "डेवलपमेंट प्रोजेक्ट शुरू करें",
     "highlights": [
       "फ्रंटएंड, बैकएंड, मोबाइल और फुल-स्टैक डेडिकेटेड डेवलपर्स, आपकी टीम में शामिल होने के लिए तैयार",
-      "इंजीनियर्स जो आपके टूल्स, रस्में और टाइमज़ोन ओवरलैप में काम करते हैं",
-      "फुल-टाइम, पार्ट-टाइम या प्रोजेक्ट-आधारित — रोडमैप के अनुसार स्केल करें",
-      "अगर आपको पूरी बिल्ड चाहिए, कस्टम प्रोडक्ट इंजीनियरिंग अभी भी उपलब्ध है"
+      "वेब, मोबाइल, डेस्कटॉप, क्लाउड, AI और बिज़नेस सिस्टम्स के लिए कस्टम प्रोडक्ट इंजीनियरिंग",
+      "फुल-टाइम, पार्ट-टाइम या प्रोजेक्ट-आधारित — सीटें स्केल करें या पूरी बिल्ड शिप करें",
+      "स्टाफ ऑगमेंटेशन और प्रोडक्ट डिलीवरी, दोनों के लिए एक पार्टनर"
     ]
   },
   "stats": {
@@ -1440,15 +1440,15 @@
     }
   },
   "cta": {
-    "badge": "रोल के बारे में बात करें",
-    "title": "डेवलपर्स ढूँढ रहे हैं?",
-    "subtitle": "स्किल, सीनियरिटी और एंगेजमेंट मॉडल बताएँ। हम डेडिकेटेड इंजीनियर्स शॉर्टलिस्ट करेंगे जो आपकी टीम में जुड़ सकते हैं।",
+    "badge": "हायर करें या बनाएँ",
+    "title": "डेवलपर्स हायर करने या बिल्ड शुरू करने के लिए तैयार?",
+    "subtitle": "टीम में चाहिए रोल बताएँ, या वह प्रोडक्ट जिसे आप बनवाना चाहते हैं। हम डेडिकेटेड टैलेंट, डिलीवरी टीम, या दोनों मैप करेंगे।",
     "button": "डेवलपर्स हायर करें",
-    "secondary": "उपलब्ध रोल देखें",
+    "secondary": "डेवलपमेंट प्रोजेक्ट शुरू करें",
     "trust": [
       "कोई प्रतिबद्धता आवश्यक नहीं",
       "24 घंटों के भीतर जवाब",
-      "जुड़ने के लिए तैयार डेडिकेटेड इंजीनियर्स"
+      "टैलेंट हायर करें या प्रोडक्ट शिप करें"
     ]
   },
   "technologies": {
@@ -1636,8 +1636,8 @@
   },
   "seo": {
     "home": {
-      "title": "डेडिकेटेड डेवलपर्स हायर करें | CodeYourLogic",
-      "description": "अपनी कंपनी के लिए डेडिकेटेड डेवलपर्स हायर करें। CodeYourLogic जाँचे हुए फ्रंटएंड, बैकएंड, मोबाइल और फुल-स्टैक इंजीनियर्स देता है जो आपकी टीम में जुड़ते हैं।"
+      "title": "डेडिकेटेड डेवलपर्स और कस्टम सॉफ़्टवेयर | CodeYourLogic",
+      "description": "डेडिकेटेड डेवलपर्स हायर करें या कस्टम सॉफ़्टवेयर बनाएँ — वेब, मोबाइल, डेस्कटॉप, क्लाउड और AI। स्टार्टअप और एंटरप्राइज़ के लिए CodeYourLogic इंजीनियर्स, दुनिया भर में।"
     },
     "services": {
       "title": "कस्टम सॉफ़्टवेयर डेवलपमेंट सेवाएँ | CodeYourLogic",
@@ -1789,32 +1789,32 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "हायरिंग कैसे काम करती है",
-    "title": "आपकी ज़रूरत से लेकर आपकी टीम में डेवलपर्स तक",
+    "eyebrow": "हम कैसे काम करते हैं",
+    "title": "डेवलपर्स हायर करें या प्रोडक्ट बनाएँ — एक ही पार्टनर",
     "steps": {
       "discover": {
         "title": "अपनी ज़रूरत बताएँ",
-        "desc": "रोल, स्किल, सीनियरिटी, टाइमज़ोन और एंगेजमेंट मॉडल बताएँ। हम स्कोप जल्दी क्लियर करते हैं ताकि मैच सही रहे — एक डेवलपर या छोटी स्क्वाड।"
+        "desc": "बताएँ कि आपको अपनी टीम में डेडिकेटेड डेवलपर्स चाहिए, आपके लिए बना प्रोडक्ट चाहिए, या दोनों। हम रोल, स्टैक, स्कोप और एंगेजमेंट क्लियर करते हैं।"
       },
       "design": {
-        "title": "टैलेंट शॉर्टलिस्ट",
-        "desc": "हम आपके स्टैक और काम करने के तरीके के अनुसार जाँचे हुए इंजीनियर्स शॉर्टलिस्ट करते हैं, इंटरव्यू के लिए प्रोफ़ाइल के साथ। कौन जुड़े, यह आप चुनते हैं।"
+        "title": "टैलेंट मैच करें या प्रोडक्ट आकार दें",
+        "desc": "हम इंटरव्यू के लिए जाँचे हुए इंजीनियर्स शॉर्टलिस्ट करते हैं, या आर्किटेक्चर, UX और डिलीवरी प्लान डिज़ाइन करते हैं। कौन जुड़े और कैसे बनाएँ, यह आप चुनते हैं।"
       },
       "build": {
-        "title": "डेवलपर्स ऑनबोर्ड करें",
-        "desc": "इंटरव्यू, चयन, फिर आपके टूल्स, रस्में और डिलीवरी कैडेंस में ऑनबोर्डिंग। वे आपकी टीम का विस्तार बनकर काम करते हैं, दूर के वेंडर की तरह नहीं।"
+        "title": "ऑनबोर्ड करें या इंजीनियर करें",
+        "desc": "डेडिकेटेड डेवलपर्स आपके टूल्स, रस्में और टाइमलाइन में जुड़ते हैं। या हमारी प्रोडक्ट टीम वेब, मोबाइल, डेस्कटॉप, क्लाउड और AI सॉफ़्टवेयर साप्ताहिक विज़िबिलिटी के साथ बनाती, टेस्ट करती और शिप करती है।"
       },
       "scale": {
         "title": "स्केल करें और शिप करें",
-        "desc": "स्पष्ट ओनरशिप के साथ शिपिंग शुरू करें, फिर रोडमैप के अनुसार सीटें बढ़ाएँ या घटाएँ। डेडिकेटेड डेवलपर्स आपके प्रोडक्ट के साथ रहते हैं।"
+        "desc": "रोडमैप के अनुसार सीटें बढ़ाएँ या घटाएँ, या लॉन्च के बाद प्रोडक्ट बढ़ाएँ। डेडिकेटेड डेवलपर्स आपकी टीम के साथ रहते हैं; कस्टम सॉफ़्टवेयर आपका रहता है।"
       }
     },
-    "fullProcess": "रोल और हायरिंग प्रक्रिया देखें"
+    "fullProcess": "पूरी डिलीवरी साइकिल देखें"
   },
   "homePortfolio": {
-    "eyebrow": "डेवलपर सपोर्ट",
-    "title": "वे डेवलपर्स जिन्हें आपकी कंपनी हायर कर सकती है",
-    "subtitle": "जिन रोल की ज़रूरत है, उनके लिए डेडिकेटेड इंजीनियर्स। अगर आप प्रोडक्ट भी बनवाना चाहते हैं, तो कस्टम सॉफ़्टवेयर अभी भी उपलब्ध है।",
+    "eyebrow": "हम क्या देते हैं",
+    "title": "डेडिकेटेड डेवलपर्स हायर करें या कस्टम सॉफ़्टवेयर बनाएँ",
+    "subtitle": "स्टाफ ऑगमेंटेशन और प्रोडक्ट इंजीनियरिंग दोनों फर्स्ट-क्लास ऑफरिंग हैं — जो रास्ता फिट हो चुनें, या दोनों मिलाएँ।",
     "explore": "और देखें",
     "viewAll": "सभी सेवाएँ देखें",
     "categories": {
@@ -1824,7 +1824,7 @@
       },
       "custom": {
         "title": "कस्टम सॉफ़्टवेयर डेवलपमेंट",
-        "desc": "अपनी व्यावसायिक ज़रूरतों के अनुसार स्केलेबल डिजिटल प्रोडक्ट और कस्टम एप्लिकेशन बनाएँ।"
+        "desc": "जब आपको अपना प्रोडक्ट चाहिए — सिर्फ़ अतिरिक्त सीटें नहीं — हम वेब, मोबाइल, डेस्कटॉप, क्लाउड, AI और बिज़नेस सिस्टम्स इंजीनियर करते हैं।"
       },
       "dedicated": {
         "title": "डेडिकेटेड डेवलपर्स",
@@ -1898,7 +1898,7 @@
   "homeClients": {
     "eyebrow": "हमारे क्लाइंट",
     "title": "जिन कंपनियों के साथ हमने काम किया है",
-    "subtitle": "उन कंपनियों का भरोसा जिन्हें डेडिकेटेड डेवलपर्स और विश्वसनीय इंजीनियरिंग क्षमता चाहिए थी।",
+    "subtitle": "उन टीमों का भरोसा जिन्हें डेडिकेटेड डेवलपर्स, कस्टम सॉफ़्टवेयर, या दोनों चाहिए थे।",
     "visitSite": "वेबसाइट देखें",
     "previous": "पिछला",
     "next": "अगला"
@@ -1913,14 +1913,14 @@
     "company": {
       "eyebrow": "Company knowledge",
       "badge": "About CodeYourLogic",
-      "title": "Software engineering partner for custom digital products",
-      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — or embeds dedicated engineers on your team.",
+      "title": "Software engineering partner for custom products and dedicated developers",
+      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — and embeds dedicated engineers on your team.",
       "positioning": "Enterprise software engineering with transparent delivery: full product teams or dedicated developers.",
       "profileTitle": "Who CodeYourLogic is",
-      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms.",
+      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms — and we provide dedicated developers who join your team.",
       "whoWeServe": "We work with startups, growing businesses, and enterprises that need custom software or dedicated engineering capacity — worldwide, with headquarters in Adityapur, India.",
       "legalNote": "Legal name: CodeYourLogic Pvt Ltd. CodeYourLogic® is a registered trademark of CodeYourLogic Pvt Ltd.",
-      "homeTitle": "A technology partner for building and scaling products",
+      "homeTitle": "A technology partner for custom software and dedicated developers",
       "homeSubtitle": "Authoritative company facts — services, delivery, industries, and how to engage — in crawlable form.",
       "readMore": "Read company knowledge",
       "cta": "Start a conversation",
@@ -2091,7 +2091,7 @@
         },
         {
           "q": "How does the development process work?",
-          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home and service pages show condensed or service-specific views of the same cycle."
+          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home-page cards summarize both hiring dedicated developers and building custom software; service pages adapt the same stages."
         }
       ]
     },
@@ -2117,7 +2117,7 @@
         },
         "deliveryProcess": {
           "term": "Delivery process",
-          "def": "The company-wide path from discovery through maintenance. Homepage cards (Discover, Design, Build, Scale) summarize this cycle; service pages adapt the same stages."
+          "def": "The company-wide path from discovery through maintenance. Homepage cards summarize how we hire dedicated developers and how we engineer products; service pages adapt the same stages."
         },
         "enterpriseEngineering": {
           "term": "Enterprise software engineering",
@@ -2143,7 +2143,7 @@
     "open": "चैट खोलें",
     "close": "चैट बंद करें",
     "title": "CodeYourLogic",
-    "welcome": "नमस्ते, मैं CodeYourLogic सहायक हूँ। मुझसे हमारी सेवाओं, प्रोजेक्ट की शुरुआत, या टीम से संपर्क करने के बारे में पूछें।",
+    "welcome": "नमस्ते, मैं CodeYourLogic सहायक हूँ। मुझसे डेडिकेटेड डेवलपर्स हायर करने, कस्टम सॉफ़्टवेयर सेवाओं, या टीम से संपर्क करने के बारे में पूछें।",
     "placeholder": "संदेश लिखें",
     "send": "भेजें",
     "sending": "भेजा जा रहा है...",
