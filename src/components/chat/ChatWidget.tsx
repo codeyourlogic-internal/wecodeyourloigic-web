@@ -126,6 +126,7 @@ export function ChatWidget() {
   const { t } = useTranslation();
   const titleId = useId();
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const messageCount = useRef(0);
@@ -156,6 +157,40 @@ export function ChatWidget() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    const viewport = window.visualViewport;
+    if (!panel || !viewport || typeof viewport.addEventListener !== "function" || typeof window.matchMedia !== "function") return;
+    const mobile = window.matchMedia("(max-width: 767px)");
+
+    const syncToKeyboard = () => {
+      if (!mobile.matches) {
+        panel.style.removeProperty("height");
+        panel.style.removeProperty("top");
+        return;
+      }
+      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      if (covered > 80) {
+        panel.style.top = `${viewport.offsetTop}px`;
+        panel.style.height = `${viewport.height}px`;
+      } else {
+        panel.style.removeProperty("height");
+        panel.style.removeProperty("top");
+      }
+    };
+
+    syncToKeyboard();
+    viewport.addEventListener("resize", syncToKeyboard);
+    viewport.addEventListener("scroll", syncToKeyboard);
+    return () => {
+      viewport.removeEventListener("resize", syncToKeyboard);
+      viewport.removeEventListener("scroll", syncToKeyboard);
+      panel.style.removeProperty("height");
+      panel.style.removeProperty("top");
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -265,22 +300,27 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] right-4 z-50 flex flex-col items-end gap-3 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] sm:right-6">
       {open && (
         <section
+          ref={panelRef}
           id={panelId}
           role="dialog"
           aria-labelledby={titleId}
           aria-busy={sending}
-          className="flex h-[min(32rem,calc(100dvh-7.5rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
+          data-chat-panel=""
+          className="flex w-full max-w-none flex-col overflow-hidden border-0 bg-white max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-screen max-md:rounded-none max-md:supports-[height:100dvh]:h-dvh md:h-[min(32rem,calc(100dvh-7.5rem))] md:w-[min(24rem,calc(100vw-2rem))] md:rounded-2xl md:border md:border-zinc-200 md:shadow-2xl"
         >
-          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2 sm:px-4 sm:py-3">
-            <h2 id={titleId} className="text-sm font-semibold text-zinc-900">
-              {t("chat.title")}
-            </h2>
+          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] sm:px-4 md:py-3 md:pt-3">
+            <div className="min-w-0 leading-tight">
+              <h2 id={titleId} className="truncate text-sm font-semibold text-zinc-900">
+                {t("chat.title")}
+              </h2>
+              <p className="truncate text-xs text-zinc-500">{t("chat.subtitle")}</p>
+            </div>
             <button
               type="button"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 md:h-8 md:w-8"
               aria-label={t("chat.close")}
               onClick={close}
             >
@@ -291,7 +331,7 @@ export function ChatWidget() {
           <div
             ref={listRef}
             onScroll={handleListScroll}
-            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-3"
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-3"
           >
             <p className="rounded-2xl bg-zinc-100 px-3 py-2 text-sm text-zinc-800">{t("chat.welcome")}</p>
             <div aria-live="polite" className="flex flex-col gap-3">
@@ -352,7 +392,10 @@ export function ChatWidget() {
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="flex shrink-0 items-end gap-2 border-t border-zinc-200 p-3 [@media(max-height:400px)]:p-2">
+          <form
+            onSubmit={handleSubmit}
+            className="flex shrink-0 items-end gap-2 border-t border-zinc-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] [@media(max-height:400px)]:p-2"
+          >
             <label htmlFor="chat-message" className="sr-only">
               {t("chat.placeholder")}
             </label>
@@ -382,7 +425,10 @@ export function ChatWidget() {
       <button
         ref={launcherRef}
         type="button"
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)] transition-transform hover:scale-105 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2"
+        className={cn(
+          "flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-white shadow-[0_4px_14px_rgba(234,88,12,0.4)] transition-transform hover:scale-105 hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2",
+          open && "max-md:hidden",
+        )}
         aria-label={open ? t("chat.close") : t("chat.open")}
         aria-expanded={open}
         aria-controls={panelId}

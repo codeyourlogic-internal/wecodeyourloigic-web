@@ -119,6 +119,14 @@ describe("ChatWidget behaviour", () => {
     assert.match(dialog.querySelector("header")?.className ?? "", /shrink-0/);
     assert.match(dialog.querySelector("form")?.className ?? "", /shrink-0/);
     assert.match(dialog.querySelector(".overflow-y-auto")?.className ?? "", /overflow-y-auto/);
+    assert.equal(dialog.querySelector("h2")?.textContent, "CYL Assistant");
+    assert.match(dialog.textContent ?? "", /Your ideas, our expertise\./);
+    assert.match(dialog.className, /max-md:fixed/);
+    assert.match(dialog.className, /max-md:inset-0/);
+    assert.match(dialog.className, /max-md:h-screen/);
+    assert.match(dialog.className, /h-dvh/);
+    assert.match(dialog.className, /md:rounded-2xl/);
+    assert.match(dialog.className, /md:h-\[min\(32rem,calc\(100dvh-7\.5rem\)\)\]/);
 
     await act(async () => {
       view.dispatchEvent(new view.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));

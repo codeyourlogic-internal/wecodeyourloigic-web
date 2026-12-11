@@ -2142,7 +2142,8 @@
   "chat": {
     "open": "चैट खोलें",
     "close": "चैट बंद करें",
-    "title": "CodeYourLogic",
+    "title": "CYL Assistant",
+    "subtitle": "Your ideas, our expertise.",
     "welcome": "नमस्ते, मैं CodeYourLogic सहायक हूँ। मुझसे हमारी सेवाओं, प्रोजेक्ट की शुरुआत, या टीम से संपर्क करने के बारे में पूछें।",
     "placeholder": "संदेश लिखें",
     "send": "भेजें",
