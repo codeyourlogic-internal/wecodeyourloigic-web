@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { ChatRuntimeError, answerVisitorQuestion } from "@/lib/chat/orchestrate";
-import { CLARIFICATION_REPLY, EMPTY_MODEL_REPLY, MISSING_CONTEXT_REPLY, MODEL_REFUSAL_REPLY, OUT_OF_SCOPE_REPLY, TRUNCATED_REPLY } from "@/lib/chat/output";
+import { CLARIFICATION_REPLY, EMPTY_MODEL_REPLY, MISSING_CONTEXT_REPLY, MODEL_REFUSAL_REPLY, OUT_OF_SCOPE_REPLY, TRUNCATED_REPLY, contactFollowUp } from "@/lib/chat/output";
 import type { RetrievalResult, RetrievedChunk } from "@/lib/knowledge/types";
 
 const QUESTION = "What services do you provide?";
@@ -209,6 +209,43 @@ describe("chat orchestration", () => {
     });
     assert.equal(invented.reply, MISSING_CONTEXT_REPLY);
     assert.equal(invented.reply.includes("guarantee"), false);
+  });
+
+  it("replaces website contact guidance and keeps the unavailable explanation", async () => {
+    const answer = await answerVisitorQuestion(
+      "I want an e-commerce app, tell me the steps to contact the team.",
+      {
+        retrieve: async () => result([chunk("The team builds custom applications.")]),
+        complete: async () =>
+          stopped(
+            "The information on contacting the team for an e-commerce app is not available in the company knowledge I can use. You may want to check the website directly for contact details or further instructions.",
+          ),
+      },
+    );
+    assert.equal(
+      answer.reply,
+      `The information on contacting the team for an e-commerce app is not available in the company knowledge I can use. ${contactFollowUp()}`,
+    );
+    assert.equal(answer.reply.includes("check the website"), false);
+    assert.equal(answer.action, "answer_from_knowledge");
+  });
+
+  it("adds the approved contact line when an answer tells the visitor to reach the team", async () => {
+    const answer = await answerVisitorQuestion("How can I get a quotation for my project?", {
+      retrieve: async () => result([chunk("Share the project through the contact form for a quotation.")]),
+      complete: async () =>
+        stopped("Share your project through the contact form and the team will send a quotation."),
+    });
+    assert.match(answer.reply, /^Share your project through the contact form and the team will send a quotation\. /);
+    assert.match(answer.reply, new RegExp(contactFollowUp().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  });
+
+  it("leaves a project answer unchanged when it does not discuss contacting the team", async () => {
+    const answer = await answerVisitorQuestion("I want a CRM for my website.", {
+      retrieve: async () => result([chunk("The team builds custom CRM systems.")]),
+      complete: async () => stopped("CodeYourLogic builds custom CRM systems for websites."),
+    });
+    assert.equal(answer.reply, "CodeYourLogic builds custom CRM systems for websites.");
   });
 
   it("does not pass a custom topK around the Phase 9 retriever", () => {

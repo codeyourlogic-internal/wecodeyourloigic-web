@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { describeMongoFailure, formatMongoFailure, redactMongoSecrets } from "@/lib/chat/mongo";
+import { describeMongoFailure, formatMongoFailure, getMongoClient, redactMongoSecrets, requireMongoDbName } from "@/lib/chat/mongo";
 
 describe("mongo failure details", () => {
   it("removes a connection string from a driver message", () => {
@@ -49,5 +49,27 @@ describe("mongo failure details", () => {
     );
     assert.equal(report.category, "ip_access");
     assert.equal(redactMongoSecrets("plain host only"), "plain host only");
+  });
+
+  it("names MONGODB_URI when the connection string is missing", () => {
+    const previous = process.env.MONGODB_URI;
+    delete process.env.MONGODB_URI;
+    try {
+      assert.throws(() => getMongoClient(), { message: "Missing MONGODB_URI." });
+    } finally {
+      if (previous === undefined) delete process.env.MONGODB_URI;
+      else process.env.MONGODB_URI = previous;
+    }
+  });
+
+  it("names MONGODB_DB_NAME when the database name is missing", () => {
+    const previous = process.env.MONGODB_DB_NAME;
+    delete process.env.MONGODB_DB_NAME;
+    try {
+      assert.throws(requireMongoDbName, { message: "Missing MONGODB_DB_NAME." });
+    } finally {
+      if (previous === undefined) delete process.env.MONGODB_DB_NAME;
+      else process.env.MONGODB_DB_NAME = previous;
+    }
   });
 });

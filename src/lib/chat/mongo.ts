@@ -15,7 +15,7 @@ let moduleClient: Promise<MongoClient> | undefined;
 function requireMongoUri(): string {
   const uri = process.env.MONGODB_URI?.trim() ?? "";
   if (!uri) {
-    throw new Error("Missing MongoDB session configuration.");
+    throw new Error("Missing MONGODB_URI.");
   }
   return uri;
 }
@@ -52,7 +52,7 @@ export function getMongoClient(): Promise<MongoClient> {
 export function requireMongoDbName(): string {
   const name = process.env.MONGODB_DB_NAME?.trim() ?? "";
   if (!name) {
-    throw new Error("Missing MongoDB session configuration.");
+    throw new Error("Missing MONGODB_DB_NAME.");
   }
   return name;
 }
@@ -133,7 +133,7 @@ function topologyDetails(error: unknown): { topology: string | null; servers: st
 
 export function categorizeMongoFailure(text: string): MongoFailureCategory {
   const lower = text.toLowerCase();
-  if (lower.includes("missing mongodb session configuration")) return "configuration";
+  if (lower.includes("missing mongodb")) return "configuration";
   if (
     lower.includes("whitelist") ||
     lower.includes("ip access") ||

@@ -81,7 +81,7 @@ NEXT_PUBLIC_FORM_ACCESS_KEY=your-web3forms-access-key
 **Notes**
 
 - Restart `npm run dev` after changing any `NEXT_PUBLIC_*` variable.
-- On Netlify, set the same variables under **Site settings → Environment variables**. `MONGODB_URI` and `MONGODB_DB_NAME` must be set there for production. They are server-only.
+- On Netlify, set the same variables under **Site settings → Environment variables**. `MONGODB_URI` and `MONGODB_DB_NAME` must be available to Production and to Deploy Previews. A variable scoped only to Production is missing on a preview URL, and chat then fails closed with HTTP 500. They are server-only. Do not commit the connection string.
 - Atlas Network Access currently has to include the machine that connects. A local IP does not let Netlify connect. MongoDB Atlas M0 has no private network, so production stays unavailable until the team adds access for Netlify. Do not switch the cluster to `0.0.0.0/0` unless that choice is explicitly approved. The chat route fails closed while the database is unreachable and does not call the chat model.
 - Web3Forms free tier delivers to **email** (not a dashboard). File attachments require Pro — careers uses LinkedIn / resume URL instead.
 

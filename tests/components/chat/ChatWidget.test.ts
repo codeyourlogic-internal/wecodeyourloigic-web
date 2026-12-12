@@ -119,6 +119,14 @@ describe("ChatWidget behaviour", () => {
     assert.match(dialog.querySelector("header")?.className ?? "", /shrink-0/);
     assert.match(dialog.querySelector("form")?.className ?? "", /shrink-0/);
     assert.match(dialog.querySelector(".overflow-y-auto")?.className ?? "", /overflow-y-auto/);
+    assert.equal(dialog.querySelector("h2")?.textContent, "CYL Assistant");
+    assert.match(dialog.textContent ?? "", /Your ideas, our expertise\./);
+    assert.match(dialog.className, /max-md:fixed/);
+    assert.match(dialog.className, /max-md:inset-0/);
+    assert.match(dialog.className, /max-md:h-screen/);
+    assert.match(dialog.className, /h-dvh/);
+    assert.match(dialog.className, /md:rounded-2xl/);
+    assert.match(dialog.className, /md:h-\[min\(32rem,calc\(100dvh-9\.5rem\)\)\]/);
 
     await act(async () => {
       view.dispatchEvent(new view.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
@@ -185,6 +193,108 @@ describe("ChatWidget behaviour", () => {
     assert.equal(input.disabled, false);
   });
 
+  it("turns a website address in a reply into a link", async () => {
+    globalThis.fetch = async () =>
+      Response.json({ success: true, reply: "The website for CodeYourLogic is https://codeyourlogic.com/." });
+    await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    const input = document.querySelector("#chat-message");
+    assert.ok(input instanceof view.HTMLTextAreaElement);
+    await act(async () => {
+      setNativeValue(input, "What is your website?");
+    });
+    await act(async () => {
+      byLabel("Send")?.click();
+    });
+    const link = document.querySelector("a[href='https://codeyourlogic.com/']");
+    assert.equal(link?.textContent, "https://codeyourlogic.com/");
+    assert.equal(link?.getAttribute("target"), "_blank");
+  });
+
+  it("opens an email address in Gmail", async () => {
+    globalThis.fetch = async () =>
+      Response.json({ success: true, reply: "Email us at contact@codeyourlogic.com." });
+    await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    const input = document.querySelector("#chat-message");
+    assert.ok(input instanceof view.HTMLTextAreaElement);
+    await act(async () => {
+      setNativeValue(input, "How can I email you?");
+    });
+    await act(async () => {
+      byLabel("Send")?.click();
+    });
+    const link = document.querySelector("a[href^='https://mail.google.com/mail/']");
+    assert.equal(link?.textContent, "contact@codeyourlogic.com");
+    assert.equal(
+      link?.getAttribute("href"),
+      "https://mail.google.com/mail/?view=cm&fs=1&to=contact%40codeyourlogic.com",
+    );
+    assert.equal(link?.getAttribute("target"), "_blank");
+  });
+
+  async function sendReply(reply: string) {
+    globalThis.fetch = async () => Response.json({ success: true, reply });
+    await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    const input = document.querySelector("#chat-message");
+    assert.ok(input instanceof view.HTMLTextAreaElement);
+    await act(async () => {
+      setNativeValue(input, "Show the formatting");
+    });
+    await act(async () => {
+      byLabel("Send")?.click();
+    });
+  }
+
+  it("shows the website address instead of a this-link label", async () => {
+    await sendReply(
+      "You can find CodeYourLogic on Facebook at [this link](https://www.facebook.com/profile.php?id=61591846175078).",
+    );
+    const link = document.querySelector("a[href='https://www.facebook.com/profile.php?id=61591846175078']");
+    assert.equal(link?.textContent, "https://www.facebook.com/profile.php?id=61591846175078");
+    assert.equal(document.body.textContent?.includes("this link"), false);
+  });
+
+  it("renders bold, headings, and lists without showing Markdown markers", async () => {
+    await sendReply("# Our Services\n\n**Mobile Development**\n\n- Web Development\n\n1. Discovery\n2. Build");
+    const dialog = document.querySelector("[role='dialog']");
+    assert.equal(dialog?.querySelector("h1")?.textContent, "Our Services");
+    assert.equal(dialog?.querySelector("strong")?.textContent, "Mobile Development");
+    assert.equal(dialog?.querySelector("ul li")?.textContent, "Web Development");
+    assert.deepEqual(
+      [...(dialog?.querySelectorAll("ol li") ?? [])].map((item) => item.textContent),
+      ["Discovery", "Build"],
+    );
+    assert.equal(dialog?.textContent?.includes("**"), false);
+    assert.equal(dialog?.textContent?.includes("# Our"), false);
+  });
+
+  it("keeps a short plain reply as a paragraph", async () => {
+    await sendReply("We build websites for growing teams.");
+    const dialog = document.querySelector("[role='dialog']");
+    assert.equal(dialog?.querySelector("h1"), null);
+    assert.equal(dialog?.querySelector("ul"), null);
+    assert.match(dialog?.textContent ?? "", /We build websites for growing teams\./);
+  });
+
+  it("does not interpret raw HTML from the model", async () => {
+    await sendReply("<script>alert(1)</script><strong>Nope</strong>");
+    const dialog = document.querySelector("[role='dialog']");
+    assert.equal(dialog?.querySelector("script"), null);
+    assert.equal(dialog?.querySelector("strong"), null);
+    assert.match(dialog?.textContent ?? "", /Nope/);
+    assert.equal(dialog?.textContent?.includes("alert(1)"), false);
+    assert.equal(dialog?.textContent?.includes("<script>"), false);
+    assert.equal(dialog?.textContent?.includes("<strong>"), false);
+  });
+
   it("ignores a second click and a second Enter while the first request is pending", async () => {
     let calls = 0;
     let release: ((response: Response) => void) | undefined;
@@ -217,7 +327,10 @@ describe("ChatWidget behaviour", () => {
     assert.equal(send.disabled, true);
     assert.equal(input.disabled, true);
     assert.equal(document.querySelector("[role='dialog']")?.getAttribute("aria-busy"), "true");
-    assert.equal(document.body.textContent?.includes("Sending..."), true);
+    const typing = document.querySelector(".chat-typing");
+    assert.ok(typing);
+    assert.equal(typing.getAttribute("aria-label"), "Sending...");
+    assert.equal(typing.textContent?.includes("Sending"), false);
     assert.equal([...document.querySelectorAll("p")].filter((node) => node.textContent === "Only once").length, 1);
 
     await act(async () => {

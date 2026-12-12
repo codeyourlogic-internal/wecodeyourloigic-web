@@ -134,7 +134,10 @@ async function handleChat(request: Request) {
     }
 
     try {
-      const answer = await answerForRouteDetails(parsed.message);
+      const answer = await answerForRouteDetails(parsed.message, {
+        sessionId: reservation.sessionId,
+        generation: reservation.generation,
+      });
       let committed = false;
       try {
         committed = await commitChatSession(reservation);

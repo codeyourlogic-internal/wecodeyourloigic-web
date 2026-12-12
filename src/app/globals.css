@@ -31,6 +31,10 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  /* viewport-fit: cover lets the chat use real safe-area insets.
+     This keeps the rest of the page below the notch and above the home indicator. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 button,
@@ -66,4 +70,13 @@ button:disabled,
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Full-screen mobile chat covers the page, so the page itself must not scroll. */
+@media (max-width: 767px) {
+  html:has([data-chat-panel]),
+  body:has([data-chat-panel]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
 }
