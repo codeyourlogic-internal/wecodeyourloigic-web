@@ -126,7 +126,7 @@ describe("ChatWidget behaviour", () => {
     assert.match(dialog.className, /max-md:h-screen/);
     assert.match(dialog.className, /h-dvh/);
     assert.match(dialog.className, /md:rounded-2xl/);
-    assert.match(dialog.className, /md:h-\[min\(32rem,calc\(100dvh-8\.5rem\)\)\]/);
+    assert.match(dialog.className, /md:h-\[min\(32rem,calc\(100dvh-9\.5rem\)\)\]/);
 
     await act(async () => {
       view.dispatchEvent(new view.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));

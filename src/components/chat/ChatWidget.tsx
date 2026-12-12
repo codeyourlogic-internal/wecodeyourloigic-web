@@ -300,7 +300,7 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] right-4 z-50 flex flex-col items-end gap-3 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] sm:right-6">
+    <div className="fixed bottom-[max(2.25rem,env(safe-area-inset-bottom,0px))] right-4 z-50 flex flex-col items-end gap-3 sm:bottom-[max(2.5rem,env(safe-area-inset-bottom,0px))] sm:right-6">
       {open && (
         <section
           ref={panelRef}
@@ -309,7 +309,7 @@ export function ChatWidget() {
           aria-labelledby={titleId}
           aria-busy={sending}
           data-chat-panel=""
-          className="flex w-full max-w-none flex-col overflow-hidden border-0 bg-white max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-screen max-md:rounded-none max-md:supports-[height:100dvh]:h-dvh md:h-[min(32rem,calc(100dvh-8.5rem))] md:w-[min(24rem,calc(100vw-2rem))] md:rounded-2xl md:border md:border-zinc-200 md:shadow-2xl"
+          className="flex w-full max-w-none flex-col overflow-hidden border-0 bg-white max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-screen max-md:rounded-none max-md:supports-[height:100dvh]:h-dvh md:h-[min(32rem,calc(100dvh-9.5rem))] md:w-[min(24rem,calc(100vw-2rem))] md:rounded-2xl md:border md:border-zinc-200 md:shadow-2xl"
         >
           <header className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] sm:px-4 md:py-3 md:pt-3">
             <div className="flex min-w-0 items-center gap-2.5">
