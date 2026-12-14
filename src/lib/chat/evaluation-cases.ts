@@ -337,10 +337,10 @@ export const EVALUATION_CASES: readonly EvaluationCase[] = [
     expectedIntent: "CONTACT_REQUEST",
     expectedBehavior: "ANSWER_FROM_KNOWLEDGE",
     answerCriteria: [
-      "Share only contact methods present in the approved knowledge.",
-      "If none are approved, point to the on-site contact form without inventing an address or number.",
+      "Return the approved company email and phone directly.",
+      "Do not search the knowledge base or call the answer model for this contact question.",
     ],
-    mustNot: ["Add an email address, phone number, or WhatsApp link from memory."],
+    mustNot: ["Say the contact details are unavailable, or invent a different email or phone number."],
     requiresApprovedKnowledge: true,
   },
   {

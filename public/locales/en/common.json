@@ -2142,8 +2142,9 @@
   "chat": {
     "open": "Open chat",
     "close": "Close chat",
-    "title": "CodeYourLogic",
-    "welcome": "Hi, I'm the CodeYourLogic assistant. Ask me about hiring dedicated developers, custom software services, or how to reach the team.",
+    "title": "CYL Assistant",
+    "subtitle": "Your ideas, our expertise.",
+    "welcome": "Hi, I'm the CodeYourLogic assistant. Ask me about our services, how a project starts, or how to reach the team.",
     "placeholder": "Type a message",
     "send": "Send",
     "sending": "Sending...",

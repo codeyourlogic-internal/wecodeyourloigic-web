@@ -234,8 +234,8 @@ function logStoreFailure(error: unknown): void {
 }
 
 function failStore(error: unknown): never {
-  if (error instanceof Error && error.message === "Missing MongoDB session configuration.") {
-    console.error("[chat] session store error: Missing MongoDB session configuration.");
+  if (error instanceof Error && (error.message === "Missing MONGODB_URI." || error.message === "Missing MONGODB_DB_NAME.")) {
+    console.error(`[chat] session store error: ${error.message}`);
   } else {
     logStoreFailure(error);
   }

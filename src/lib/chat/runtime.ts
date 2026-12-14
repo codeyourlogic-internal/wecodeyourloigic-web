@@ -1,9 +1,15 @@
 import { createChatModel, invokeChatModel } from "@/lib/chat/chat-model";
+import {
+  contextualizeFollowUp,
+  selectConversationHistory,
+  type ConversationTurn,
+} from "@/lib/chat/conversation-context";
 import { readChatModelConfig } from "@/lib/chat/model-config";
 import {
   answerVisitorQuestion,
   type ChatOrchestratorDependencies,
 } from "@/lib/chat/orchestrate";
+import { activeConversationStore } from "@/lib/conversations/store";
 import { readKnowledgeConfig } from "@/lib/knowledge/config";
 import { createEmbeddingClient } from "@/lib/knowledge/embeddings";
 import { createKnowledgeVectorClient, createPineconeClient } from "@/lib/knowledge/pinecone";
@@ -36,6 +42,9 @@ async function buildLiveDependencies(): Promise<ChatOrchestratorDependencies> {
     complete(prompt) {
       return invokeChatModel(model, prompt);
     },
+    contextualize(input) {
+      return contextualizeFollowUp(model, input);
+    },
   };
 }
 
@@ -49,10 +58,30 @@ function liveDependencies(): Promise<ChatOrchestratorDependencies> {
   return live;
 }
 
-export async function answerForRouteDetails(message: string): Promise<{ reply: string; intent: string }> {
+export type ChatSessionScope = {
+  sessionId: string;
+  generation: string;
+};
+
+export async function answerForRouteDetails(
+  message: string,
+  scope?: ChatSessionScope,
+): Promise<{ reply: string; intent: string }> {
   const dependencies = override ?? (await liveDependencies());
-  const answer = await answerVisitorQuestion(message, dependencies);
+  const history = await recentHistory(scope, message);
+  const answer = await answerVisitorQuestion(message, dependencies, { history });
   return { reply: answer.reply, intent: answer.assistant.intent };
+}
+
+async function recentHistory(scope: ChatSessionScope | undefined, message: string): Promise<ConversationTurn[]> {
+  if (!scope) return [];
+  try {
+    const current = await activeConversationStore().read(scope.sessionId, scope.generation);
+    return selectConversationHistory(current.messages, message);
+  } catch {
+    console.error("[chat] conversation history unavailable");
+    return [];
+  }
 }
 
 export async function answerForRoute(message: string): Promise<string> {

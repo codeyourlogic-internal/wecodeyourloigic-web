@@ -105,7 +105,7 @@ async function readJson(response: Response) {
 
 describe("POST /api/chat", () => {
   it("returns the orchestrated reply for a valid message", async () => {
-    const response = await POST(jsonRequest(JSON.stringify({ message: "Hello" })));
+    const response = await POST(jsonRequest(JSON.stringify({ message: "What services do you provide?" })));
     const body = await readJson(response);
     assert.equal(response.status, 200);
     assert.equal(body.success, true);
@@ -472,7 +472,7 @@ describe("API contract gaps", () => {
     assert.equal(booleanMessage.status, 400);
     assert.equal((await readJson(booleanMessage)).error, "MESSAGE_REQUIRED");
 
-    const extra = await POST(jsonRequest(JSON.stringify({ message: "Hello", locale: "en" })));
+    const extra = await POST(jsonRequest(JSON.stringify({ message: "What services do you provide?", locale: "en" })));
     const body = await readJson(extra);
     assert.equal(extra.status, 200);
     assert.equal(body.reply, TEST_REPLY);

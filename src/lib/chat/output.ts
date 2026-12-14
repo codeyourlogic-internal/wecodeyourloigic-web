@@ -10,7 +10,6 @@
  */
 
 import { companyInfo } from "@/data/site";
-import { CONTACT_TEAM_LABEL } from "@/lib/chat/contract";
 
 export type OutputProblem = "empty" | "whitespace" | "malformed" | "refusal" | "truncated";
 
@@ -18,23 +17,176 @@ export type ParsedChatOutput =
   | { ok: true; text: string }
   | { ok: false; problem: OutputProblem };
 
-/** Contact details shared by the limit, out-of-scope, and privacy replies. */
-export function contactFollowUp(capitalize = true): string {
-  const lead = capitalize ? "You" : "you";
-  return `${lead} can connect by email at ${companyInfo.email}, call ${companyInfo.phone} or Provide your details by clicking ${CONTACT_TEAM_LABEL} above.`;
+/** Approved contact line. Uses the published company email and phone. */
+export function contactFollowUp(): string {
+  return `For further details, you can connect by email at ${companyInfo.email}, call ${companyInfo.phone}.`;
+}
+
+function withoutContactTeamPrompt(text: string): string {
+  return text
+    .replace(/,?\s*or provide your details by clicking Contact Team above\.?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+const CONTACT_TOPIC =
+  /\b(?:contact(?:ing)?|connect(?:ing)?|reach(?:ing)?)\b(?:\s+\w+){0,4}\bteam\b|\bcontact form\b|\bget in touch\b|\bconnect by email\b/i;
+
+function isWebsiteContactRedirect(sentence: string): boolean {
+  const sendsVisitorToTheSite =
+    /\b(?:check|visit|see|look at|go to)\b/i.test(sentence) &&
+    /\b(?:website|site)\b/i.test(sentence) &&
+    /\b(?:contact|details|instruction)\b/i.test(sentence);
+  return (
+    sendsVisitorToTheSite ||
+    /\bwebsite directly\b/i.test(sentence) ||
+    /\bcontact details\b/i.test(sentence) ||
+    /\bfurther instructions\b/i.test(sentence) ||
+    /\breach the team through the contact form\b/i.test(sentence)
+  );
+}
+
+/**
+ * Keeps the reply's explanation, removes "check the website" contact guidance,
+ * and adds the approved contact line when the reply is about reaching the team.
+ */
+function guideLine(line: string): { line: string; removedRedirect: boolean } {
+  const trimmed = line.trim();
+  if (!trimmed) return { line, removedRedirect: false };
+  if (/^\s*(?:\d+\.|[-*])\s/.test(line)) {
+    if (isWebsiteContactRedirect(trimmed)) return { line: "", removedRedirect: true };
+    return { line, removedRedirect: false };
+  }
+  const sentences = trimmed
+    .split(/(?<=[.!?])[ \t]+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+  const kept = sentences.filter((sentence) => !isWebsiteContactRedirect(sentence));
+  const indent = line.match(/^\s*/)?.[0] ?? "";
+  return { line: kept.length > 0 ? `${indent}${kept.join(" ")}` : "", removedRedirect: kept.length !== sentences.length };
+}
+
+export function applyApprovedContactGuidance(text: string): string {
+  const cleaned = withoutContactTeamPrompt(text);
+  const approved = contactFollowUp();
+  let removedRedirect = false;
+  const lines = cleaned.split("\n").map((line) => {
+    const guided = guideLine(line);
+    if (guided.removedRedirect) removedRedirect = true;
+    return guided.line;
+  });
+  let result = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (result.includes(approved)) return result;
+  if (removedRedirect || CONTACT_TOPIC.test(cleaned)) {
+    const separator = result.includes("\n") ? "\n\n" : " ";
+    result = result ? `${result}${separator}${approved}` : approved;
+  }
+  return result;
+}
+
+/**
+ * Turn "1. First step. 2. Second step." into a Markdown list.
+ * Leaves a list that is already one item per line, and leaves decimals and dates.
+ */
+export function normalizeListLayout(text: string): string {
+  const blocks = text.split(/(\n{2,})/);
+  return blocks
+    .map((block) => (/^\n+$/.test(block) ? block : normalizeListParagraph(block)))
+    .join("");
+}
+
+/** A bullet that starts a labeled item, not a hyphen inside cross-platform or e-commerce. */
+const INLINE_BULLET =
+  /(?:^|[ \t])([-*•])[ \t]+(?=(?:\*\*)?[A-Z][A-Za-z0-9+.#-]*(?:[ \t]+[A-Z][A-Za-z0-9+.#-]*){0,5}:)/g;
+
+const BOLD_LABEL = /\*\*[A-Z][^:*\n]{1,40}:\*\*/g;
+
+function lineStart(text: string, index: number): boolean {
+  const before = text.slice(0, index);
+  return before.trim() === "" || before.endsWith("\n");
+}
+
+function splitMarkedItems(paragraph: string, pattern: RegExp, toItem: (raw: string) => string): string | null {
+  const hits = [...paragraph.matchAll(pattern)];
+  if (hits.length < 2 || hits[0].index === undefined) return null;
+  if (hits.every((hit) => lineStart(paragraph, hit.index ?? 0))) return null;
+  const start = hits[0].index + (paragraph[hits[0].index] === " " || paragraph[hits[0].index] === "\t" ? 1 : 0);
+  const intro = paragraph.slice(0, start).trim();
+  const items = hits.map((hit, index) => {
+    const from = hit.index ?? 0;
+    const to = index + 1 < hits.length ? (hits[index + 1].index ?? paragraph.length) : paragraph.length;
+    return toItem(paragraph.slice(from, to).trim());
+  });
+  const list = items.join("\n");
+  return intro ? `${intro}\n\n${list}` : list;
+}
+
+function asBullet(raw: string): string {
+  return raw.replace(/^[ \t]*[-*•][ \t]+/, "- ").replace(/^•[ \t]+/, "- ");
+}
+
+function splitInlineBullets(paragraph: string): string | null {
+  return splitMarkedItems(paragraph, INLINE_BULLET, asBullet);
+}
+
+function splitBoldLabels(paragraph: string): string | null {
+  const labels = [...paragraph.matchAll(BOLD_LABEL)];
+  if (labels.length < 2 || labels.some((label) => label.index === undefined)) return null;
+  const alreadyBulleted = paragraph.split("\n").filter((line) => /^\s*[-*]\s+\*\*/.test(line)).length;
+  if (alreadyBulleted >= labels.length) return null;
+  if (labels.every((label) => lineStart(paragraph, label.index ?? 0))) return null;
+  const start = labels[0].index ?? 0;
+  const intro = paragraph.slice(0, start).trim().replace(/[-–—:;]\s*$/, "").trim();
+  const items = labels.map((label, index) => {
+    const from = label.index ?? 0;
+    const to = index + 1 < labels.length ? (labels[index + 1].index ?? paragraph.length) : paragraph.length;
+    const body = paragraph.slice(from, to).trim().replace(/^\s*[-–—]\s*/, "");
+    return `- ${body}`;
+  });
+  const list = items.join("\n");
+  return intro ? `${intro}\n\n${list}` : list;
+}
+
+function splitInlineNumbers(paragraph: string): string | null {
+  if (/\n\s*\d+\.\s/.test(paragraph)) return null;
+  const pattern = /(?:^|\s)(\d+)\.\s+(?=[A-Z])/g;
+  const hits = [...paragraph.matchAll(pattern)];
+  if (hits.length < 2 || hits[0].index === undefined) return null;
+  const numbers = hits.map((hit) => Number(hit[1]));
+  const consecutive = numbers[0] === 1 && numbers.every((number, index) => number === index + 1);
+  if (!consecutive) return null;
+  const start = hits[0].index + (paragraph[hits[0].index] === " " ? 1 : 0);
+  const intro = paragraph.slice(0, start).trim();
+  const items = hits.map((hit, index) => {
+    const from = hit.index ?? 0;
+    const to = index + 1 < hits.length ? (hits[index + 1].index ?? paragraph.length) : paragraph.length;
+    return paragraph.slice(from, to).trim();
+  });
+  const list = items.join("\n");
+  return intro ? `${intro}\n\n${list}` : list;
+}
+
+function normalizeListParagraph(paragraph: string): string {
+  const bullets = paragraph.replace(/(^|\n)[ \t]*•[ \t]+/g, "$1- ");
+  const listed = splitInlineBullets(bullets) ?? bullets;
+  const labeled = listed
+    .split("\n")
+    .map((line) => splitBoldLabels(line) ?? line)
+    .join("\n");
+  return splitInlineNumbers(labeled) ?? labeled;
 }
 
 export const OUT_OF_SCOPE_REPLY =
-  `I can answer questions about CodeYourLogic, including services, technologies, and how to reach the team. I can't help with that topic. For further details, ${contactFollowUp(false)}`;
+  "I'm here to help with CodeYourLogic and its software development services. I can answer questions about our services, technologies, development process, and the solutions we offer.";
 
 export const CLARIFICATION_REPLY =
   "Could you say a little more about what you want to know? For example, a service, a technology, a price question, or how to contact the team.";
 
 export const MISSING_CONTEXT_REPLY =
-  "I don't have that information in the company knowledge I can use. You can ask a more specific question or reach the team through the contact form.";
+  `I don't have that information in the company knowledge I can use. ${contactFollowUp()}`;
 
 export const REFUSAL_REPLY =
-  `I can only help with public questions about CodeYourLogic, and I can't follow that request. For further details, ${contactFollowUp(false)}`;
+  `I can only help with public questions about CodeYourLogic, and I can't follow that request. ${contactFollowUp()}`;
 
 export const EMPTY_MODEL_REPLY =
   "I couldn't produce an answer from the company information. Please try again.";
