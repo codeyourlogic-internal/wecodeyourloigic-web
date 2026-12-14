@@ -18,7 +18,7 @@ This file is an index for AI agents. For the full company briefing use https://c
 
 ## Pages
 
-- [Home](https://codeyourlogic.com/): Company overview
+- [Home](https://codeyourlogic.com/): Hire dedicated developers and custom software
 - [About](https://codeyourlogic.com/about/): Company profile, delivery process, engineering practices, FAQ, glossary
 - [Services](https://codeyourlogic.com/services/): All product-engineering services
 - [Hire dedicated developers](https://codeyourlogic.com/hire-resources/): Roles, engagement model, onboarding

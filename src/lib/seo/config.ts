@@ -28,5 +28,5 @@ export const OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "CodeYourLogic — Custom Software Development Company for Web, Mobile, Cloud, AI & Blockchain",
+  alt: "CodeYourLogic — Hire Dedicated Developers and Custom Software",
 };

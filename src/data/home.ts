@@ -14,9 +14,9 @@ export type HomeSolution = {
 /** Homepage entry points. Detail pages stay on their existing routes. */
 export const homeSolutions: HomeSolution[] = [
   {
-    id: "business",
-    image: "/images/crm-erp/hero.jpg",
-    href: "/services/crm-erp/",
+    id: "dedicated",
+    image: "/images/hireresources/hero.png",
+    href: "/hire-resources/#hire-roles",
   },
   {
     id: "custom",
@@ -24,9 +24,9 @@ export const homeSolutions: HomeSolution[] = [
     href: "/services/#services-grid",
   },
   {
-    id: "dedicated",
-    image: "/images/hireresources/hero.png",
-    href: "/hire-resources/#hire-roles",
+    id: "business",
+    image: "/images/crm-erp/hero.jpg",
+    href: "/services/crm-erp/",
   },
 ];
 

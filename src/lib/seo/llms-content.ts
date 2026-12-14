@@ -48,7 +48,7 @@ ${serviceLines}
 
 ## Pages
 
-${mdLink("Home", "/", "Company overview")}
+${mdLink("Home", "/", "Hire dedicated developers and custom software")}
 ${mdLink("About", "/about/", "Company profile, delivery process, engineering practices, FAQ, glossary")}
 ${mdLink("Services", "/services/", "All product-engineering services")}
 ${mdLink("Hire dedicated developers", "/hire-resources/", "Roles, engagement model, onboarding")}
