@@ -10,17 +10,17 @@
     "industries": "Industries"
   },
   "hero": {
-    "badge": "Enterprise-Softwareentwicklung",
-    "title": "Hören Sie auf, Ihr Unternehmen mit unverbundenen Tools zu verwalten. Wachsen Sie mit intelligenterer Software.",
+    "badge": "Dedizierte Entwickler & individuelle Software",
+    "title": "Dedizierte Entwickler einstellen oder individuelle Software bauen.",
     "titleHighlight": "",
-    "subtitle": "Entwickeln Sie individuelle CRM-, ERP-, Automatisierungs- und Softwarelösungen, die darauf ausgelegt sind, wie Ihr Unternehmen arbeitet.",
-    "ctaPrimary": "Projekt starten",
-    "ctaSecondary": "Unsere Arbeiten ansehen",
+    "subtitle": "Erweitern Sie Ihr Team mit geprüften Frontend-, Backend-, Mobile- und Full-Stack-Engineers — oder lassen Sie uns Web-, Mobile-, Desktop-, Cloud- und KI-Produkte von Ende zu Ende entwickeln.",
+    "ctaPrimary": "Entwickler einstellen",
+    "ctaSecondary": "Entwicklungsprojekt starten",
     "highlights": [
-      "Individuelle Webentwicklung und SaaS-Plattformen, die Besucher in Kunden verwandeln",
-      "Mobile App-Entwicklung für iOS und Android, die Ihre Marke in jede Hosentasche bringt",
-      "Cloud-DevOps, KI-Automatisierung und Blockchain-Lösungen, die Kosten und Risiken senken",
-      "Engagieren Sie dedizierte Entwickler oder komplette Produktteams mit transparenter Lieferung"
+      "Dedizierte Frontend-, Backend-, Mobile- und Full-Stack-Entwickler, bereit für Ihr Team",
+      "Individuelle Produktentwicklung für Web, Mobile, Desktop, Cloud, KI und Business-Systeme",
+      "Vollzeit, Teilzeit oder projektbasiert — Sitze skalieren oder ein komplettes Produkt liefern",
+      "Ein Partner für Staff Augmentation und eigene Produktlieferung"
     ]
   },
   "stats": {
@@ -1440,15 +1440,15 @@
     }
   },
   "cta": {
-    "badge": "KOSTENLOSE BERATUNG VERFÜGBAR",
-    "title": "Bereit, Ihr Unternehmen zu transformieren?",
-    "subtitle": "Werden Sie Partner von über 200 Unternehmen weltweit, die uns vertraut haben, um skalierbare, umsatzstarke Software zu bauen. Von Start-ups bis zu Konzernen — wir liefern Technologie, die echtes Wachstum antreibt. Vereinbaren Sie noch heute eine kostenlose Beratung mit unseren Experten.",
-    "button": "Kostenlose Beratung erhalten",
-    "secondary": "Unsere Arbeiten ansehen",
+    "badge": "EINSTELLEN ODER BAUEN",
+    "title": "Bereit, Entwickler einzustellen oder ein Projekt zu starten?",
+    "subtitle": "Nennen Sie die Rollen in Ihrem Team oder das Produkt, das Sie entwickeln lassen wollen. Wir planen dedizierte Talente, ein Delivery-Team oder beides.",
+    "button": "Entwickler einstellen",
+    "secondary": "Entwicklungsprojekt starten",
     "trust": [
       "Keine Verpflichtung erforderlich",
       "Antwort innerhalb von 24 Stunden",
-      "Erfahrene Ingenieure im Gespräch"
+      "Talente einstellen oder ein Produkt liefern"
     ]
   },
   "technologies": {
@@ -1636,8 +1636,8 @@
   },
   "seo": {
     "home": {
-      "title": "Individuelle Softwareentwicklung | CodeYourLogic",
-      "description": "Beauftragen Sie CodeYourLogic für Custom Software: Web, Mobile, CRM und ERP, Cloud, KI und Blockchain. Experten für Start-ups und Unternehmen."
+      "title": "Dedizierte Entwickler & individuelle Software | CodeYourLogic",
+      "description": "Stellen Sie dedizierte Entwickler ein oder bauen Sie individuelle Software — Web, Mobile, Desktop, Cloud und KI. CodeYourLogic-Engineers für Startups und Unternehmen weltweit."
     },
     "services": {
       "title": "Individuelle Softwareentwicklungsleistungen | CodeYourLogic",
@@ -1789,32 +1789,32 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "Unser Prozess",
-    "title": "So helfen wir Ihrem Unternehmen zu wachsen",
+    "eyebrow": "So arbeiten wir",
+    "title": "Entwickler einstellen oder das Produkt bauen — derselbe Partner",
     "steps": {
       "discover": {
-        "title": "Analyse & Strategie",
-        "desc": "Wir analysieren Ihre Unternehmensziele, Zielgruppe und Marktherausforderungen. Unser Team führt eine ausführliche Discovery-Session durch, um Produkt-Roadmap, Technologie-Stack und MVP-Umfang festzulegen — damit jede Funktion echten geschäftlichen Mehrwert schafft."
+        "title": "Bedarf teilen",
+        "desc": "Sagen Sie uns, ob Sie dedizierte Entwickler in Ihrem Team, ein für Sie entwickeltes Produkt oder beides brauchen. Wir klären Rollen, Stack, Scope und Engagement."
       },
       "design": {
-        "title": "Design & Prototyp",
-        "desc": "Unsere UI/UX-Designer entwickeln intuitive, konversionsoptimierte Oberflächen. Sie erhalten interaktive Prototypen zum Testen mit echten Nutzern, bevor eine einzige Zeile Code geschrieben wird — das reduziert Risiken und sichert den Product-Market-Fit von Anfang an."
+        "title": "Talente matchen oder das Produkt gestalten",
+        "desc": "Wir stellen geprüfte Engineers für Interviews vor oder entwerfen Architektur, UX und Lieferplan. Sie entscheiden, wer ins Team kommt und wie wir bauen."
       },
       "build": {
-        "title": "Entwicklung & Launch",
-        "desc": "Erfahrene Ingenieure entwickeln Ihr Produkt in agilen Sprints mit wöchentlichen Demos. Sie sehen jede Woche Fortschritte und gehen 2-3x schneller an den Markt als bei klassischer Entwicklung. Vollständige QA, Sicherheitsaudit und Deployment inklusive."
+        "title": "Onboarden oder entwickeln",
+        "desc": "Dedizierte Entwickler kommen in Ihre Tools, Rituale und Ihren Zeitplan. Oder unser Produktteam baut, testet und liefert Web-, Mobile-, Desktop-, Cloud- und KI-Software mit wöchentlicher Sichtbarkeit."
       },
       "scale": {
-        "title": "Skalierung & Optimierung",
-        "desc": "Nach dem Launch überwachen wir die Performance, optimieren Geschwindigkeit und Conversion und skalieren die Infrastruktur mit wachsender Nutzerbasis. Unsere Kunden verzeichnen im Schnitt eine Umsatzsteigerung von 40% innerhalb von 6 Monaten nach dem Launch."
+        "title": "Skalieren und liefern",
+        "desc": "Erhöhen oder reduzieren Sie Sitze je nach Roadmap, oder lassen Sie das Produkt nach dem Launch wachsen. Dedizierte Entwickler bleiben in Ihrem Team; individuelle Software bleibt Ihres."
       }
     },
-    "fullProcess": "See the full cycle from discovery to maintenance"
+    "fullProcess": "Den vollständigen Lieferzyklus ansehen"
   },
   "homePortfolio": {
-    "eyebrow": "Lösungen, die Wachstum antreiben",
-    "title": "Wählen Sie die Lösung, die zu Ihrem Unternehmen passt",
-    "subtitle": "Geschäftssysteme, individuelle Produkte oder zusätzliche Engineering-Kapazität — starten Sie mit dem Ergebnis, das Sie brauchen.",
+    "eyebrow": "Was wir anbieten",
+    "title": "Dedizierte Entwickler einstellen oder individuelle Software bauen",
+    "subtitle": "Staff Augmentation und Produkt-Engineering sind gleichrangige Angebote — wählen Sie den passenden Weg oder kombinieren Sie beide.",
     "explore": "Mehr entdecken",
     "viewAll": "Alle Leistungen ansehen",
     "categories": {
@@ -1824,11 +1824,11 @@
       },
       "custom": {
         "title": "Individuelle Softwareentwicklung",
-        "desc": "Entwickeln Sie skalierbare digitale Produkte und individuelle Anwendungen, die zu Ihren Geschäftsanforderungen passen."
+        "desc": "Wir entwickeln Web-, Mobile-, Desktop-, Cloud-, KI- und Business-Systeme, wenn Sie ein eigenes Produkt wollen — nicht nur extra Sitze."
       },
       "dedicated": {
         "title": "Dedizierte Entwickler",
-        "desc": "Erweitern Sie Ihre Engineering-Kapazität mit erfahrenen Entwicklern und dedizierten Entwicklungsteams."
+        "desc": "Stellen Sie Frontend-, Backend-, Mobile-, Full-Stack-, DevOps-, KI-, Design- und QA-Spezialisten ein, die in Ihr Team kommen und nach Ihrem Zeitplan liefern."
       }
     }
   },
@@ -1898,7 +1898,7 @@
   "homeClients": {
     "eyebrow": "Unsere Kunden",
     "title": "Unternehmen, mit denen wir zusammengearbeitet haben",
-    "subtitle": "Vertraut von Teams, die zuverlässige Software-Engineering-Partner brauchen.",
+    "subtitle": "Vertraut von Teams, die dedizierte Entwickler, individuelle Software oder beides brauchten.",
     "visitSite": "Website besuchen",
     "previous": "Zurück",
     "next": "Weiter"
@@ -1913,14 +1913,14 @@
     "company": {
       "eyebrow": "Company knowledge",
       "badge": "About CodeYourLogic",
-      "title": "Software engineering partner for custom digital products",
-      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — or embeds dedicated engineers on your team.",
+      "title": "Software engineering partner for custom products and dedicated developers",
+      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — and embeds dedicated engineers on your team.",
       "positioning": "Enterprise software engineering with transparent delivery: full product teams or dedicated developers.",
       "profileTitle": "Who CodeYourLogic is",
-      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms.",
+      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms — and we provide dedicated developers who join your team.",
       "whoWeServe": "We work with startups, growing businesses, and enterprises that need custom software or dedicated engineering capacity — worldwide, with headquarters in Adityapur, India.",
       "legalNote": "Legal name: CodeYourLogic Pvt Ltd. CodeYourLogic® is a registered trademark of CodeYourLogic Pvt Ltd.",
-      "homeTitle": "A technology partner for building and scaling products",
+      "homeTitle": "A technology partner for custom software and dedicated developers",
       "homeSubtitle": "Authoritative company facts — services, delivery, industries, and how to engage — in crawlable form.",
       "readMore": "Read company knowledge",
       "cta": "Start a conversation",
@@ -2091,7 +2091,7 @@
         },
         {
           "q": "How does the development process work?",
-          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home and service pages show condensed or service-specific views of the same cycle."
+          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home-page cards summarize both hiring dedicated developers and building custom software; service pages adapt the same stages."
         }
       ]
     },
@@ -2117,7 +2117,7 @@
         },
         "deliveryProcess": {
           "term": "Delivery process",
-          "def": "The company-wide path from discovery through maintenance. Homepage cards (Discover, Design, Build, Scale) summarize this cycle; service pages adapt the same stages."
+          "def": "The company-wide path from discovery through maintenance. Homepage cards summarize how we hire dedicated developers and how we engineer products; service pages adapt the same stages."
         },
         "enterpriseEngineering": {
           "term": "Enterprise software engineering",
@@ -2143,7 +2143,7 @@
     "open": "Chat öffnen",
     "close": "Chat schließen",
     "title": "CodeYourLogic",
-    "welcome": "Hallo, ich bin der Assistent von CodeYourLogic. Fragen Sie mich nach unseren Leistungen, dem Projektstart oder dem Kontakt zum Team.",
+    "welcome": "Hallo, ich bin der Assistent von CodeYourLogic. Fragen Sie mich nach dedizierten Entwicklern, individueller Softwareentwicklung oder dem Kontakt zum Team.",
     "placeholder": "Nachricht eingeben",
     "send": "Senden",
     "sending": "Wird gesendet...",

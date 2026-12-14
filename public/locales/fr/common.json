@@ -10,17 +10,17 @@
     "industries": "Industries"
   },
   "hero": {
-    "badge": "Ingénierie Logicielle d'Entreprise",
-    "title": "Arrêtez de gérer votre entreprise avec des outils déconnectés. Commencez à croître avec un logiciel plus intelligent.",
+    "badge": "Développeurs dédiés & logiciel sur mesure",
+    "title": "Recrutez des développeurs dédiés ou construisez un logiciel sur mesure.",
     "titleHighlight": "",
-    "subtitle": "Concevez des solutions CRM, ERP, d'automatisation et logicielles sur mesure, adaptées à la façon dont votre entreprise fonctionne.",
-    "ctaPrimary": "Démarrer Votre Projet",
-    "ctaSecondary": "Voir Nos Réalisations",
+    "subtitle": "Renforcez votre équipe avec des ingénieurs frontend, backend, mobile et full-stack sélectionnés, ou confiez-nous l'ingénierie de bout en bout de vos produits web, mobile, desktop, cloud et IA.",
+    "ctaPrimary": "Recruter des développeurs",
+    "ctaSecondary": "Démarrer un projet de développement",
     "highlights": [
-      "Développement web sur mesure et plateformes SaaS qui transforment les visiteurs en clients",
-      "Développement d'applications mobiles iOS et Android qui placent votre marque dans chaque poche",
-      "Cloud DevOps, automatisation IA et solutions blockchain qui réduisent les coûts et les risques",
-      "Recrutez des développeurs dédiés ou des équipes produit complètes avec une livraison transparente"
+      "Développeurs frontend, backend, mobile et full-stack dédiés, prêts à rejoindre votre équipe",
+      "Ingénierie produit sur mesure pour le web, le mobile, le desktop, le cloud, l'IA et les systèmes métier",
+      "Mission à temps plein, à temps partiel ou par projet — ajustez l'effectif ou livrez un produit complet",
+      "Un seul partenaire pour l'augmentation d'équipe et la livraison produit"
     ]
   },
   "stats": {
@@ -1440,15 +1440,15 @@
     }
   },
   "cta": {
-    "badge": "CONSULTATION GRATUITE DISPONIBLE",
-    "title": "Prêt à Transformer Votre Entreprise ?",
-    "subtitle": "Rejoignez plus de 200 entreprises dans le monde qui nous ont fait confiance pour construire des logiciels évolutifs et générateurs de revenus. Des startups aux grandes entreprises - nous livrons une technologie qui génère une croissance réelle. Planifiez dès aujourd'hui une consultation gratuite avec nos experts.",
-    "button": "Obtenez Votre Consultation Gratuite",
-    "secondary": "Voir Nos Réalisations",
+    "badge": "RECRUTER OU CONSTRUIRE",
+    "title": "Prêt à recruter des développeurs ou à démarrer un projet ?",
+    "subtitle": "Indiquez les rôles dont votre équipe a besoin, ou le produit que vous voulez concevoir. Nous proposons des talents dédiés, une équipe de livraison, ou les deux.",
+    "button": "Recruter des développeurs",
+    "secondary": "Démarrer un projet de développement",
     "trust": [
       "Aucun engagement requis",
       "Réponse sous 24 heures",
-      "Des ingénieurs experts en ligne"
+      "Recrutez des talents ou livrez un produit"
     ]
   },
   "technologies": {
@@ -1636,8 +1636,8 @@
   },
   "seo": {
     "home": {
-      "title": "Société de Développement Logiciel Sur Mesure | CodeYourLogic",
-      "description": "Engagez CodeYourLogic pour du logiciel sur mesure : web, mobile, CRM et ERP, cloud, IA et blockchain. Ingénieurs pour startups et entreprises."
+      "title": "Développeurs dédiés & logiciel sur mesure | CodeYourLogic",
+      "description": "Recrutez des développeurs dédiés ou construisez un logiciel sur mesure — web, mobile, desktop, cloud et IA. Ingénieurs CodeYourLogic pour startups et entreprises dans le monde entier."
     },
     "services": {
       "title": "Services de Développement Logiciel Sur Mesure | CodeYourLogic",
@@ -1789,32 +1789,32 @@
     }
   },
   "homeProcess": {
-    "eyebrow": "Notre Processus",
-    "title": "Comment Nous Aidons Votre Entreprise à Croître",
+    "eyebrow": "Comment nous travaillons",
+    "title": "Recrutez des développeurs ou construisez le produit — un seul partenaire",
     "steps": {
       "discover": {
-        "title": "Découvrir & Élaborer une Stratégie",
-        "desc": "Nous analysons vos objectifs commerciaux, votre public cible et les défis du marché. Notre équipe mène une session de découverte approfondie pour définir la feuille de route produit, la pile technologique et le périmètre du MVP — garantissant que chaque fonctionnalité apporte une réelle valeur commerciale."
+        "title": "Partagez votre besoin",
+        "desc": "Dites-nous si vous avez besoin de développeurs dédiés dans votre équipe, d'un produit conçu pour vous, ou des deux. Nous clarifions les rôles, la stack, le périmètre et le mode d'engagement."
       },
       "design": {
-        "title": "Concevoir & Prototyper",
-        "desc": "Nos designers UI/UX créent des interfaces intuitives et optimisées pour la conversion. Vous obtenez des prototypes interactifs à tester auprès de vrais utilisateurs avant même la première ligne de code — réduisant les risques et garantissant l'adéquation produit-marché dès le premier jour."
+        "title": "Matcher les talents ou concevoir le produit",
+        "desc": "Nous présélectionnons des ingénieurs vérifiés pour vos entretiens, ou nous concevons l'architecture, l'UX et le plan de livraison. Vous choisissez qui rejoint l'équipe et comment nous construisons."
       },
       "build": {
-        "title": "Construire & Lancer",
-        "desc": "Nos ingénieurs seniors construisent votre produit avec des sprints agiles et des démos hebdomadaires. Vous constatez des progrès chaque semaine et arrivez sur le marché 2 à 3 fois plus vite qu'avec un développement traditionnel. QA complète, audit de sécurité et déploiement inclus."
+        "title": "Intégrer ou développer",
+        "desc": "Les développeurs dédiés rejoignent vos outils, rituels et calendrier. Ou notre équipe produit construit, teste et livre vos logiciels web, mobile, desktop, cloud et IA, avec une visibilité hebdomadaire."
       },
       "scale": {
-        "title": "Développer & Optimiser",
-        "desc": "Après le lancement, nous surveillons les performances, optimisons la vitesse et la conversion, et faisons évoluer l'infrastructure à mesure que votre base d'utilisateurs grandit. Nos clients constatent en moyenne une augmentation de 40% de leur chiffre d'affaires dans les 6 mois suivant le lancement."
+        "title": "Scaler et livrer",
+        "desc": "Ajoutez ou réduisez les sièges selon la roadmap, ou faites grandir le produit après le lancement. Les développeurs dédiés restent dans votre équipe ; le logiciel sur mesure vous appartient."
       }
     },
-    "fullProcess": "See the full cycle from discovery to maintenance"
+    "fullProcess": "Voir le cycle de livraison complet"
   },
   "homePortfolio": {
-    "eyebrow": "Des Solutions qui Génèrent de la Croissance",
-    "title": "Choisissez la solution adaptée à votre entreprise",
-    "subtitle": "Systèmes de gestion, produits sur mesure ou capacité d'ingénierie supplémentaire — partez du résultat dont vous avez besoin.",
+    "eyebrow": "Ce que nous proposons",
+    "title": "Recrutez des développeurs dédiés ou construisez un logiciel sur mesure",
+    "subtitle": "L'augmentation d'équipe et l'ingénierie produit sont deux offres de premier plan — choisissez le chemin qui convient, ou combinez-les.",
     "explore": "Explorer plus",
     "viewAll": "Voir Tous les Services",
     "categories": {
@@ -1824,11 +1824,11 @@
       },
       "custom": {
         "title": "Développement logiciel sur mesure",
-        "desc": "Concevez des produits numériques évolutifs et des applications sur mesure adaptés à vos besoins."
+        "desc": "Nous concevons des produits web, mobile, desktop, cloud, IA et métier lorsque vous voulez un logiciel que vous possédez — pas seulement des sièges supplémentaires."
       },
       "dedicated": {
         "title": "Développeurs dédiés",
-        "desc": "Renforcez vos capacités d'ingénierie avec des développeurs qualifiés et des équipes de développement dédiées."
+        "desc": "Recrutez des spécialistes frontend, backend, mobile, full-stack, DevOps, IA, design et QA qui rejoignent votre équipe et livrent selon votre calendrier."
       }
     }
   },
@@ -1898,7 +1898,7 @@
   "homeClients": {
     "eyebrow": "Nos clients",
     "title": "Entreprises avec lesquelles nous avons travaillé",
-    "subtitle": "La confiance d'équipes qui recherchent un partenaire d'ingénierie logiciel fiable.",
+    "subtitle": "La confiance d'équipes qui avaient besoin de développeurs dédiés, d'un logiciel sur mesure, ou des deux.",
     "visitSite": "Visiter le site",
     "previous": "Précédent",
     "next": "Suivant"
@@ -1913,14 +1913,14 @@
     "company": {
       "eyebrow": "Company knowledge",
       "badge": "About CodeYourLogic",
-      "title": "Software engineering partner for custom digital products",
-      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — or embeds dedicated engineers on your team.",
+      "title": "Software engineering partner for custom products and dedicated developers",
+      "subtitle": "CodeYourLogic Pvt Ltd builds web, mobile, desktop, WooCommerce, cloud, AI, blockchain, and custom CRM and ERP software for startups and enterprises — and embeds dedicated engineers on your team.",
       "positioning": "Enterprise software engineering with transparent delivery: full product teams or dedicated developers.",
       "profileTitle": "Who CodeYourLogic is",
-      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms.",
+      "whoWeAre": "CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms — and we provide dedicated developers who join your team.",
       "whoWeServe": "We work with startups, growing businesses, and enterprises that need custom software or dedicated engineering capacity — worldwide, with headquarters in Adityapur, India.",
       "legalNote": "Legal name: CodeYourLogic Pvt Ltd. CodeYourLogic® is a registered trademark of CodeYourLogic Pvt Ltd.",
-      "homeTitle": "A technology partner for building and scaling products",
+      "homeTitle": "A technology partner for custom software and dedicated developers",
       "homeSubtitle": "Authoritative company facts — services, delivery, industries, and how to engage — in crawlable form.",
       "readMore": "Read company knowledge",
       "cta": "Start a conversation",
@@ -2091,7 +2091,7 @@
         },
         {
           "q": "How does the development process work?",
-          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home and service pages show condensed or service-specific views of the same cycle."
+          "a": "The company cycle is **Discovery → Design → Development → QA → Deployment → Scaling → Maintenance**. Home-page cards summarize both hiring dedicated developers and building custom software; service pages adapt the same stages."
         }
       ]
     },
@@ -2117,7 +2117,7 @@
         },
         "deliveryProcess": {
           "term": "Delivery process",
-          "def": "The company-wide path from discovery through maintenance. Homepage cards (Discover, Design, Build, Scale) summarize this cycle; service pages adapt the same stages."
+          "def": "The company-wide path from discovery through maintenance. Homepage cards summarize how we hire dedicated developers and how we engineer products; service pages adapt the same stages."
         },
         "enterpriseEngineering": {
           "term": "Enterprise software engineering",
@@ -2143,7 +2143,7 @@
     "open": "Ouvrir le chat",
     "close": "Fermer le chat",
     "title": "CodeYourLogic",
-    "welcome": "Bonjour, je suis l'assistant de CodeYourLogic. Demandez-moi nos services, comment un projet démarre, ou comment joindre l'équipe.",
+    "welcome": "Bonjour, je suis l'assistant de CodeYourLogic. Demandez-moi le recrutement de développeurs dédiés, nos services de logiciel sur mesure, ou comment joindre l'équipe.",
     "placeholder": "Écrire un message",
     "send": "Envoyer",
     "sending": "Envoi...",

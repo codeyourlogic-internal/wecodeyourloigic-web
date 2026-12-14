@@ -4,7 +4,7 @@
 
 ## Company
 
-CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms.
+CodeYourLogic is a custom software development company and technology partner. We engineer web applications, mobile apps, desktop software, WooCommerce stores, cloud and DevOps platforms, AI and machine-learning products, blockchain systems, and custom CRM and ERP platforms — and we provide dedicated developers who join your team.
 
 We work with startups, growing businesses, and enterprises that need custom software or dedicated engineering capacity — worldwide, with headquarters in Adityapur, India.
 
@@ -407,7 +407,7 @@ Details: https://codeyourlogic.com/about/#published-figures
 - CodeYourLogic Pvt Ltd: The registered legal entity behind the website, contracts, and contact details.
 - Hire Resources / dedicated developers: Staff-augmentation offering: vetted engineers, designers, and QA specialists who embed in the client’s workflow rather than only a fixed-scope product engagement.
 - Technologies (page): The Technologies page describes how CodeYourLogic chooses a stack for a product. It is advisory and stack-agnostic — not a complete list of every tool the company can use.
-- Delivery process: The company-wide path from discovery through maintenance. Homepage cards (Discover, Design, Build, Scale) summarize this cycle; service pages adapt the same stages.
+- Delivery process: The company-wide path from discovery through maintenance. Homepage cards summarize how we hire dedicated developers and how we engineer products; service pages adapt the same stages.
 - Enterprise software engineering: Positioning used on this site for custom product engineering with transparent delivery, quality practices, and either full teams or dedicated developers.
 
 ## Company FAQ
@@ -443,7 +443,7 @@ Q: Does CodeYourLogic provide cloud and DevOps services?
 A: Yes. Cloud & DevOps covers cloud architecture, migration, CI/CD, containers, infrastructure as code, monitoring, and related operations work on AWS, Azure, Google Cloud, and other platforms listed on that page.
 
 Q: How does the development process work?
-A: The company cycle is Discovery → Design → Development → QA → Deployment → Scaling → Maintenance. Home and service pages show condensed or service-specific views of the same cycle.
+A: The company cycle is Discovery → Design → Development → QA → Deployment → Scaling → Maintenance. Home-page cards summarize both hiring dedicated developers and building custom software; service pages adapt the same stages.
 
 ## Contact
 

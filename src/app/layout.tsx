@@ -29,11 +29,11 @@ const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Custom Software Development Company | CodeYourLogic",
+    default: "Hire Dedicated Developers & Custom Software | CodeYourLogic",
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Custom software company for web, mobile, CRM and ERP, cloud, AI, blockchain, and WooCommerce. CodeYourLogic engineers for startups and enterprises worldwide.",
+    "Hire dedicated developers or build custom software — web, mobile, desktop, cloud, and AI. CodeYourLogic engineers for startups and enterprises worldwide.",
   keywords: PAGE_KEYWORDS.home,
   authors: [{ name: SITE_LEGAL_NAME, url: SITE_URL }],
   creator: SITE_NAME,
@@ -64,9 +64,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: `${SITE_URL}/`,
     siteName: SITE_NAME,
-    title: "Custom Software Development Company | CodeYourLogic",
+    title: "Hire Dedicated Developers & Custom Software | CodeYourLogic",
     description:
-      "Custom software company for web, mobile, CRM and ERP, cloud, AI, blockchain, and WooCommerce. CodeYourLogic engineers for startups and enterprises worldwide.",
+      "Hire dedicated developers or build custom software — web, mobile, desktop, cloud, and AI. CodeYourLogic engineers for startups and enterprises worldwide.",
     images: [
       {
         url: OG_IMAGE.url,
@@ -80,9 +80,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@codeyourlogic",
     creator: "@codeyourlogic",
-    title: "Custom Software Development Company | CodeYourLogic",
+    title: "Hire Dedicated Developers & Custom Software | CodeYourLogic",
     description:
-      "Custom software for web, mobile, CRM and ERP, cloud, AI, blockchain, and WooCommerce — CodeYourLogic engineers worldwide.",
+      "Hire dedicated developers or build custom software — web, mobile, desktop, cloud, and AI. CodeYourLogic engineers worldwide.",
     images: [OG_IMAGE.url],
   },
   robots: {

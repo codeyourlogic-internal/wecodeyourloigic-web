@@ -32,10 +32,19 @@ export function Hero() {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 md:py-28 text-center">
-        <motion.h1
+        <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-orange-400"
+        >
+          {t("hero.badge")}
+        </motion.p>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.06 }}
           className="text-[1.7rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-[1.2] text-white text-balance"
         >
           {t("hero.title")}
@@ -56,7 +65,7 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
         >
-          <Link href="/contact" data-track="hero_primary_cta" data-track-location="home_hero">
+          <Link href="/contact?interest=hire" data-track="hero_primary_cta" data-track-location="home_hero">
             <Button
               size="lg"
               className="rounded-lg min-w-[200px] bg-orange-600 hover:bg-orange-500 shadow-lg shadow-orange-600/30"
@@ -65,7 +74,7 @@ export function Hero() {
               <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>
-          <Link href="/#clients" data-track="hero_secondary_cta" data-track-location="home_hero">
+          <Link href="/contact" data-track="hero_secondary_cta" data-track-location="home_hero">
             <Button
               size="lg"
               variant="outline"
