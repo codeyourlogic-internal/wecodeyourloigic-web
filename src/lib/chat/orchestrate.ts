@@ -17,7 +17,9 @@ import {
   visitorAskedForContact,
   type DirectContactKind,
 } from "@/lib/chat/direct-contact";
-import { conversationalKind, conversationalReply } from "@/lib/chat/greeting";
+import { briefServiceReply } from "@/lib/chat/brief-reply";
+import { shortenVisitorReply } from "@/lib/chat/short-reply";
+import { conversationalKind, conversationalReply, unsureReply, visitorIsUnsure } from "@/lib/chat/greeting";
 import {
   allowsGeneralExplanation,
   detectChatIntent,
@@ -113,10 +115,12 @@ function finish(
   intent: ChatIntent,
   text: string,
   includeContact = false,
+  message = "",
 ): ChatAnswer {
   const guided = action === "ask_clarification" ? text : applyApprovedContactGuidance(text);
   const withContact = withRequestedContact(guided, includeContact);
-  const visible = normalizeListLayout(withContact);
+  const laidOut = normalizeListLayout(withContact);
+  const visible = message ? shortenVisitorReply(message, laidOut) : laidOut;
   const assistant = assistantFor(intent, visible, action);
   return { reply: formatAssistantReply(assistant), action, assistant };
 }
@@ -157,7 +161,14 @@ export async function answerVisitorQuestion(
   if (contact) {
     return finish("answer_from_knowledge", "CONTACT_REQUEST", contactReply(contact, message, history));
   }
+  if (visitorIsUnsure(message)) {
+    return finish("answer_from_knowledge", "UNKNOWN", unsureReply());
+  }
   const includeContact = visitorAskedForContact(message);
+  const brief = briefServiceReply(message);
+  if (brief) {
+    return finish("answer_from_knowledge", "SERVICES", brief, includeContact);
+  }
 
   const decision = detectChatIntent(message);
   if (decision.action === "out_of_scope" || decision.action === "refuse") {
@@ -231,7 +242,7 @@ export async function answerVisitorQuestion(
   }
   const action: ChatTurnAction =
     decision.action === "answer_from_knowledge" ? decision.action : "answer_from_knowledge";
-  return finish(action, decision.intent, grounded, includeContact);
+  return finish(action, decision.intent, grounded, includeContact, message);
 }
 
 function missingReply(message: string, history: readonly ConversationTurn[], dependsOnHistory: boolean): string {

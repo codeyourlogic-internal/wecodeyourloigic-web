@@ -1,3 +1,6 @@
+import { hasSubstantiveRequest, normalizeContactText } from "@/lib/chat/direct-contact";
+import { contactFollowUp } from "@/lib/chat/output";
+
 export type ConversationalKind = "greeting" | "thanks" | "ack" | "farewell";
 
 const GREETING =
@@ -55,4 +58,23 @@ export function conversationalReply(kind: ConversationalKind, message: string): 
   }
   if (text.startsWith("hey")) return "Hey! How can I help you today?";
   return "Hi! Welcome to CodeYourLogic. How can I help you today?";
+}
+
+/**
+ * The visitor is stuck, unsure, or asking us to choose, and the message does
+ * not also ask for a service, a price, a timeline, or a phone number.
+ * "I don't know, I need a CRM" is not this: the CRM question still has to be answered.
+ */
+const UNSURE =
+  /\b(?:i (?:do not|dont) know|idk|no idea|no clue|not sure|unsure|uncertain|confused|i am lost|im lost|i am stuck|im stuck|help me (?:decide|choose|figure)|which (?:one|option) should i|what should i (?:choose|pick|do)|you (?:decide|choose)|whatever you (?:think|suggest|recommend)|i (?:cant|cannot) decide|guide me)\b/;
+
+export function visitorIsUnsure(message: string): boolean {
+  const text = normalizeContactText(message);
+  if (!text || hasSubstantiveRequest(text)) return false;
+  return UNSURE.test(text);
+}
+
+/** A short next step. It does not guess a service from the earlier conversation. */
+export function unsureReply(): string {
+  return `That's okay. Tell us a little about what you need. ${contactFollowUp()}`;
 }
