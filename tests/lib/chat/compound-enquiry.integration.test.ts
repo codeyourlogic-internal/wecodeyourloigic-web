@@ -147,7 +147,7 @@ describe("other compound enquiries stay on the answer path", () => {
     });
   }
 
-  it("keeps a website, an Android app, and a CRM in separate bullets", async () => {
+  it("names a website, an Android app, and a CRM in one sentence", async () => {
     const reply = [
       "CodeYourLogic can build these:",
       "",
@@ -162,10 +162,8 @@ describe("other compound enquiries stay on the answer path", () => {
         complete: async () => stopped(reply),
       },
     );
-    assert.match(answer.reply, /\n- \*\*Web Development:\*\*/);
-    assert.match(answer.reply, /\n- \*\*Mobile Development:\*\*/);
-    assert.match(answer.reply, /\n- \*\*CRM Development:\*\*/);
-    assert.equal(answer.reply.includes("Web Development:** Custom websites. - **Mobile"), false);
+    assert.match(answer.reply, /CodeYourLogic can build these: Web Development, Mobile Development, and CRM Development/);
+    assert.equal(/\n- \*\*Web Development:\*\*/.test(answer.reply), false);
   });
 });
 

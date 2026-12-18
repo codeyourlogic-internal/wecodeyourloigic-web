@@ -205,13 +205,14 @@ describe("answer list formatting", () => {
     assert.match(laid, /three stages\.\n\n1\. Discovery involves requirements\.\n2\. Design involves planning\.\n3\. Development involves implementation\./);
   });
 
-  it("returns that list from the orchestration reply", async () => {
+  it("returns that process as a short sentence instead of a numbered list", async () => {
     const run = harness(crammed, "");
     const answer = await answerVisitorQuestion("How does a typical CRM project work?", run.dependencies);
-    assert.match(answer.reply, /\n1\. Discovery involves requirements\./);
-    assert.match(answer.reply, /\n2\. Design involves planning\./);
-    assert.match(answer.reply, /\n3\. Development involves implementation\./);
-    assert.equal(answer.reply.includes("1. Discovery involves requirements. 2. Design"), false);
+    assert.match(answer.reply, /three stages/);
+    assert.match(answer.reply, /Discovery involves requirements/);
+    assert.match(answer.reply, /Design involves planning/);
+    assert.match(answer.reply, /Development involves implementation/);
+    assert.equal(/\n\s*1\. Discovery/.test(answer.reply), false);
   });
 
   it("leaves an already valid list, a bullet list, and a heading alone", () => {
@@ -244,22 +245,17 @@ function renderedItems(markdown: string): { items: number; html: string } {
 }
 
 describe("service list formatting", () => {
-  it("puts Web Development and Mobile Development in separate bullets, including the reported services answer", async () => {
+  it("turns the reported services catalog into one short reply", async () => {
     const run = harness(SERVICES_ANSWER, SERVICES_ANSWER);
     const answer = await answerVisitorQuestion("What services do you provide?", run.dependencies);
-    assert.match(answer.reply, /\n- \*\*Web Development:\*\*/);
-    assert.match(answer.reply, /\n- \*\*Mobile Development:\*\*/);
+    assert.match(answer.reply, /We provide web development, mobile development/);
+    assert.match(answer.reply, /https:\/\/codeyourlogic\.com\/services\//);
     assert.equal(answer.reply.includes("development/. - **Mobile Development:**"), false);
-    assert.match(answer.reply, /https:\/\/codeyourlogic\.com\/services\/web-development\//);
-    assert.match(answer.reply, /https:\/\/codeyourlogic\.com\/services\/mobile-development\//);
-    const rendered = renderedItems(answer.reply);
-    assert.equal(rendered.items >= 2, true);
-    assert.match(rendered.html, /href="https:\/\/codeyourlogic\.com\/services\/web-development\//);
-    assert.match(rendered.html, /href="https:\/\/codeyourlogic\.com\/services\/mobile-development\//);
-    assert.equal(rendered.html.includes("development/. -"), false);
+    assert.equal(/\n- \*\*Web Development:\*\*/.test(answer.reply), false);
+    assert.equal(renderedItems(answer.reply).items, 0);
   });
 
-  it("keeps a model list that is already one service per line", async () => {
+  it("does not keep a service menu as one line per service", async () => {
     const reply = [
       "CodeYourLogic provides the following services:",
       "",
@@ -271,11 +267,11 @@ describe("service list formatting", () => {
     ].join("\n");
     const run = harness(reply, reply);
     const answer = await answerVisitorQuestion("What services do you provide?", run.dependencies);
-    assert.equal(answer.reply, reply);
-    assert.equal(renderedItems(answer.reply).items, 3);
+    assert.match(answer.reply, /We provide web development, mobile development/);
+    assert.equal(renderedItems(answer.reply).items, 0);
   });
 
-  it("separates features, technologies, and a closing paragraph", async () => {
+  it("answers website features in a sentence instead of a point for each feature", async () => {
     const raw = [
       "A web build can include: - **Catalog:** Product pages. - **Checkout:** Payment flow.",
       "",
@@ -285,22 +281,20 @@ describe("service list formatting", () => {
     ].join("\n");
     const run = harness(raw, raw);
     const answer = await answerVisitorQuestion("What can a website include?", run.dependencies);
-    assert.match(answer.reply, /\n- \*\*Catalog:\*\*/);
-    assert.match(answer.reply, /\n- \*\*Checkout:\*\*/);
-    assert.match(answer.reply, /\n- \*\*React:\*\*/);
-    assert.match(answer.reply, /\n- \*\*Node:\*\*/);
+    assert.match(answer.reply, /Catalog and Checkout/);
+    assert.match(answer.reply, /React and Node/);
     assert.match(answer.reply, /Ask which part you want next\./);
-    assert.equal(renderedItems(answer.reply).items >= 4, true);
+    assert.equal(renderedItems(answer.reply).items, 0);
   });
 
-  it("keeps headings, sections, and ordinary prose through the final reply", async () => {
+  it("keeps a services question short and leaves ordinary prose alone", async () => {
     const sections = ["## Web", "", "- Portals", "", "## Mobile", "", "- Apps"].join("\n");
     const prose =
       "We build cross-platform and end-to-end products on-demand, including e-commerce. Version 2.0 costs 1.5 times as much. The date is 10. 12. 2026. See item 1 in the notes and item 2 in the appendix.";
     const sectioned = await answerVisitorQuestion("What services do you provide?", harness(sections, sections).dependencies);
     const plain = await answerVisitorQuestion("What is a website?", harness(prose, prose).dependencies);
-    assert.equal(sectioned.reply, sections);
-    assert.equal(renderedItems(sectioned.reply).items, 2);
+    assert.match(sectioned.reply, /We provide web development, mobile development/);
+    assert.equal(renderedItems(sectioned.reply).items, 0);
     assert.equal(plain.reply, prose);
   });
 

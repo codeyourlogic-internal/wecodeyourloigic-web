@@ -19,7 +19,7 @@ export type ParsedChatOutput =
 
 /** Approved contact line. Uses the published company email and phone. */
 export function contactFollowUp(): string {
-  return `For further details, you can connect by email at ${companyInfo.email}, call ${companyInfo.phone}.`;
+  return `If you want to talk it through with us, email ${companyInfo.email} or call ${companyInfo.phone}.`;
 }
 
 function withoutContactTeamPrompt(text: string): string {
@@ -177,7 +177,7 @@ function normalizeListParagraph(paragraph: string): string {
 }
 
 export const OUT_OF_SCOPE_REPLY =
-  "I'm here to help with CodeYourLogic and its software development services. I can answer questions about our services, technologies, development process, and the solutions we offer.";
+  "We are CodeYourLogic. Ask us about our software development services, how a project starts, or how to reach our team.";
 
 export const CLARIFICATION_REPLY =
   "Could you say a little more about what you want to know? For example, a service, a technology, a price question, or how to contact the team.";
