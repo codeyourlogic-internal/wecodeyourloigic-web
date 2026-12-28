@@ -70,7 +70,7 @@ describe("POST /api/chat llm", () => {
     assert.equal(response.status, 200);
     assert.equal(body.success, true);
     assert.equal(body.reply, "The team builds websites.");
-    assert.equal(body.session.limit, 30);
+    assert.equal(body.session.limit, 20);
   });
 
   it("keeps rejecting an invalid request before retrieval", async () => {

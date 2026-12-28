@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Collection } from "mongodb";
 import { getMongoClient, requireMongoDbName } from "@/lib/chat/mongo";
+import { redactContactDetails } from "@/lib/chat/redact-contact";
 import type { CurrentConversation, StoredConversation, StoredMessage } from "@/lib/conversations/types";
 
 export class ConversationStoreError extends Error {
@@ -77,7 +78,7 @@ async function persistTurnRecords(
     generation: input.generation,
     turnId: input.turnId,
     role: "visitor",
-    text: input.visitorText,
+    text: redactContactDetails(input.visitorText),
     createdAt: visitorAt,
   });
   const assistantInserted = insertMemoryMessage(messages, {
@@ -87,7 +88,7 @@ async function persistTurnRecords(
     generation: input.generation,
     turnId: input.turnId,
     role: "assistant",
-    text: input.assistantText,
+    text: redactContactDetails(input.assistantText),
     ...(input.intent ? { intent: input.intent } : {}),
     createdAt: assistantAt,
   });
@@ -250,7 +251,7 @@ const mongoConversationStore: ConversationStore = {
         generation: input.generation,
         turnId: input.turnId,
         role: "visitor",
-        text: input.visitorText,
+        text: redactContactDetails(input.visitorText),
         createdAt: visitorAt,
       });
       const assistantInserted = await insertMongoMessage(messages, {
@@ -260,7 +261,7 @@ const mongoConversationStore: ConversationStore = {
         generation: input.generation,
         turnId: input.turnId,
         role: "assistant",
-        text: input.assistantText,
+        text: redactContactDetails(input.assistantText),
         ...(input.intent ? { intent: input.intent } : {}),
         createdAt: assistantAt,
       });

@@ -14,8 +14,7 @@ export type LeadFieldErrors = Partial<Record<LeadField, string>>;
 export type ValidLeadInput = {
   name: string;
   email: string;
-  emailNormalized: string;
-  phone?: string;
+  phone: string;
   requirement: string;
   requirementNormalized: string;
   idempotencyKey: string;
@@ -43,26 +42,21 @@ export function validateLeadInput(input: {
 }): { ok: true; value: ValidLeadInput } | { ok: false; fields: LeadFieldErrors } {
   const fields: LeadFieldErrors = {};
 
-  const name = typeof input.name === "string" ? input.name.trim() : "";
-  if (!name) fields.name = "Name is required.";
-  else if (name.length > LEAD_NAME_MAX) fields.name = "Name is too long.";
+  const nameInput = typeof input.name === "string" ? input.name.trim() : "";
+  const name = nameInput || "Chat visitor";
+  if (name.length > LEAD_NAME_MAX) fields.name = "Name is too long.";
 
   const email = typeof input.email === "string" ? input.email.trim() : "";
   if (!email) fields.email = "Email is required.";
   else if (!isValidEmail(email)) fields.email = "Email is invalid.";
 
-  let phone: string | undefined;
-  if (typeof input.phone === "string" && input.phone.trim()) {
-    const trimmed = input.phone.trim();
-    if (trimmed.length > LEAD_PHONE_MAX || !isValidPhone(trimmed)) fields.phone = "Phone is invalid.";
-    else phone = trimmed;
-  } else if (input.phone !== undefined && input.phone !== null && input.phone !== "") {
-    fields.phone = "Phone is invalid.";
-  }
+  const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+  if (!phone) fields.phone = "Phone is required.";
+  else if (phone.length > LEAD_PHONE_MAX || !isValidPhone(phone)) fields.phone = "Phone is invalid.";
 
-  const requirement = typeof input.requirement === "string" ? input.requirement.trim() : "";
-  if (!requirement) fields.requirement = "Requirement is required.";
-  else if (requirement.length > LEAD_REQUIREMENT_MAX) fields.requirement = "Requirement is too long.";
+  const requirementInput = typeof input.requirement === "string" ? input.requirement.trim() : "";
+  const requirement = requirementInput || "Chatbot contact request";
+  if (requirement.length > LEAD_REQUIREMENT_MAX) fields.requirement = "Requirement is too long.";
 
   const idempotencyKey = typeof input.idempotencyKey === "string" ? input.idempotencyKey.trim() : "";
   if (!isUuid(idempotencyKey)) fields.idempotencyKey = "Idempotency key is invalid.";
@@ -74,8 +68,7 @@ export function validateLeadInput(input: {
     value: {
       name,
       email,
-      emailNormalized: normalizeEmail(email),
-      ...(phone ? { phone } : {}),
+      phone,
       requirement,
       requirementNormalized: normalizeRequirement(requirement),
       idempotencyKey,

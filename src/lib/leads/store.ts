@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type Collection } from "mongodb";
 import type { LeadStatus } from "@/lib/chat/lead";
+import { redactContactDetails, redactEmail, redactPhone } from "@/lib/chat/redact-contact";
 import { getMongoClient, requireMongoDbName } from "@/lib/chat/mongo";
+import { emailLookupHash, readLeadContactSecret } from "@/lib/leads/contact-secret";
 import { PRECHAT_GENERATION, type StoredLead } from "@/lib/leads/types";
-import type { ValidLeadInput } from "@/lib/leads/validate";
+import { normalizeEmail, normalizeRequirement, type ValidLeadInput } from "@/lib/leads/validate";
 
 export class LeadStoreError extends Error {
   constructor() {
@@ -35,16 +37,23 @@ function logStoreFailure(error: unknown): void {
   console.error(`[leads] store error: ${name}${code}`);
 }
 
-export function leadDocument(input: ValidLeadInput, sessionId: string, generation: string | null, now: Date): StoredLead {
+export function leadDocument(
+  input: ValidLeadInput,
+  sessionId: string,
+  generation: string | null,
+  now: Date,
+  secret = readLeadContactSecret(),
+): StoredLead {
+  if (!secret) throw new LeadStoreError();
   return {
     _id: randomUUID(),
     status: "NEW",
-    name: input.name,
-    email: input.email,
-    emailNormalized: input.emailNormalized,
-    ...(input.phone ? { phone: input.phone } : {}),
-    requirement: input.requirement,
-    requirementNormalized: input.requirementNormalized,
+    name: redactContactDetails(input.name),
+    email: redactEmail(input.email),
+    emailLookup: emailLookupHash(normalizeEmail(input.email), secret),
+    phone: redactPhone(input.phone),
+    requirement: redactContactDetails(input.requirement),
+    requirementNormalized: normalizeRequirement(redactContactDetails(input.requirement)),
     sessionId,
     generation: generation && generation.length > 0 ? generation : PRECHAT_GENERATION,
     idempotencyKey: input.idempotencyKey,
@@ -69,7 +78,7 @@ export async function insertLeadDocument(collection: LeadCollection, document: S
       $or: [
         { idempotencyKey: document.idempotencyKey },
         {
-          emailNormalized: document.emailNormalized,
+          emailLookup: document.emailLookup,
           requirementNormalized: document.requirementNormalized,
           sessionId: document.sessionId,
         },
@@ -84,12 +93,25 @@ export async function insertLeadDocument(collection: LeadCollection, document: S
 
 export type LeadStore = {
   save(input: ValidLeadInput, sessionId: string, generation: string | null, now?: Date): Promise<LeadInsertResult>;
+  findDuplicate(input: ValidLeadInput, sessionId: string): Promise<StoredLead | null>;
   list(query: { status?: LeadStatus; limit: number }): Promise<StoredLead[]>;
 };
 
 export function createMemoryLeadStore(): LeadStore {
   const leads: StoredLead[] = [];
   return {
+    async findDuplicate(input, sessionId) {
+      const document = leadDocument(input, sessionId, null, new Date());
+      return (
+        leads.find(
+          (lead) =>
+            lead.idempotencyKey === document.idempotencyKey ||
+            (lead.emailLookup === document.emailLookup &&
+              lead.requirementNormalized === document.requirementNormalized &&
+              lead.sessionId === document.sessionId),
+        ) ?? null
+      );
+    },
     async save(input, sessionId, generation, now = new Date()) {
       const document = leadDocument(input, sessionId, generation, now);
       return insertLeadDocument(
@@ -98,7 +120,7 @@ export function createMemoryLeadStore(): LeadStore {
             const conflict = leads.some(
               (lead) =>
                 lead.idempotencyKey === row.idempotencyKey ||
-                (lead.emailNormalized === row.emailNormalized &&
+                (lead.emailLookup === row.emailLookup &&
                   lead.requirementNormalized === row.requirementNormalized &&
                   lead.sessionId === row.sessionId),
             );
@@ -135,7 +157,7 @@ function findMemoryLead(leads: StoredLead[], filter: Record<string, unknown>): S
         const record = clause as Record<string, unknown>;
         if (typeof record.idempotencyKey === "string" && lead.idempotencyKey === record.idempotencyKey) return true;
         return (
-          lead.emailNormalized === record.emailNormalized &&
+          lead.emailLookup === record.emailLookup &&
           lead.requirementNormalized === record.requirementNormalized &&
           lead.sessionId === record.sessionId
         );
@@ -159,16 +181,18 @@ async function leadsCollection(): Promise<Collection<StoredLead>> {
   const client = await getMongoClient();
   const collection = client.db(requireMongoDbName()).collection<StoredLead>("leads");
   indexesReady ??= collection
-    .createIndexes([
+    .dropIndex("leads_natural_session")
+    .catch(() => undefined)
+    .then(() => collection.createIndexes([
       { key: { idempotencyKey: 1 }, name: "leads_idempotency_key", unique: true },
       {
-        key: { emailNormalized: 1, requirementNormalized: 1, sessionId: 1 },
-        name: "leads_natural_session",
+        key: { emailLookup: 1, requirementNormalized: 1, sessionId: 1 },
+        name: "leads_lookup_session",
         unique: true,
       },
       { key: { status: 1, createdAt: -1 }, name: "leads_status_created" },
       { key: { sessionId: 1, createdAt: -1 }, name: "leads_session_created" },
-    ])
+    ]))
     .then(() => undefined)
     .catch((error: unknown) => {
       indexesReady = undefined;
@@ -179,6 +203,26 @@ async function leadsCollection(): Promise<Collection<StoredLead>> {
 }
 
 const mongoLeadStore: LeadStore = {
+  async findDuplicate(input, sessionId) {
+    try {
+      const collection = await leadsCollection();
+      const document = leadDocument(input, sessionId, null, new Date());
+      return await collection.findOne({
+        $or: [
+          { idempotencyKey: document.idempotencyKey },
+          {
+            emailLookup: document.emailLookup,
+            requirementNormalized: document.requirementNormalized,
+            sessionId: document.sessionId,
+          },
+        ],
+      });
+    } catch (error) {
+      if (error instanceof LeadStoreError) throw error;
+      logStoreFailure(error);
+      throw new LeadStoreError();
+    }
+  },
   async save(input, sessionId, generation, now = new Date()) {
     try {
       const collection = await leadsCollection();

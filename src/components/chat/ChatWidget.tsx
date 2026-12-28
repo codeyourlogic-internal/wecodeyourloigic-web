@@ -5,9 +5,13 @@ import { X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import { useTranslation } from "react-i18next";
-import { MAX_MESSAGE_LENGTH, type ChatErrorCode, type ChatSessionContact } from "@/lib/chat/contract";
-import { sendChatMessage } from "@/lib/chat/client";
+import { MAX_MESSAGE_LENGTH, type ChatErrorCode } from "@/lib/chat/contract";
+import { confirmChatLead, sendChatMessage } from "@/lib/chat/client";
+import { extractContactDetails, LEAD_ASK_BOTH, LEAD_FAILURE, LEAD_PENDING } from "@/lib/chat/lead-collection";
+import { submitChatLead } from "@/lib/contact";
+import { trackConversion } from "@/lib/cookies/analytics";
 import { loadCurrentConversation, mergeRestoredMessages } from "@/lib/conversations/history";
+import { companyInfo } from "@/data/site";
 import { cn } from "@/lib/utils";
 
 const CHAT_ERROR_TRANSLATION: Record<ChatErrorCode, string> = {
@@ -29,6 +33,40 @@ type ChatMessage = {
 
 const LINK_IN_TEXT = /https?:\/\/[^\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const EMAIL_ADDRESS = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+
+const LEAD_DRAFT_KEY = "cyl_chat_lead_draft";
+
+type LeadDraftMemory = { email?: string; phone?: string };
+
+function readStoredLeadDraft(): LeadDraftMemory {
+  try {
+    const raw = sessionStorage.getItem(LEAD_DRAFT_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as LeadDraftMemory;
+    return {
+      ...(typeof parsed.email === "string" ? { email: parsed.email } : {}),
+      ...(typeof parsed.phone === "string" ? { phone: parsed.phone } : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredLeadDraft(draft: LeadDraftMemory): void {
+  try {
+    sessionStorage.setItem(LEAD_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // The in-memory draft still covers this page view.
+  }
+}
+
+function clearStoredLeadDraft(): void {
+  try {
+    sessionStorage.removeItem(LEAD_DRAFT_KEY);
+  } catch {
+    // Ignore storage failures after the lead is already saved.
+  }
+}
 
 const MARKDOWN_BODY_CLASS =
   "[&_p]:m-0 [&_p+p]:mt-2 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5 [&_h1]:mb-1 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mb-1 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold [&_blockquote]:my-1 [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:pl-2 [&_pre]:my-1 [&_pre]:overflow-x-auto";
@@ -122,6 +160,31 @@ function ChatMessageBody({ text, linkClassName }: { text: string; linkClassName:
   );
 }
 
+async function finishPendingLead(
+  reply: string,
+  draft: LeadDraftMemory = readStoredLeadDraft(),
+): Promise<{ reply: string; created: boolean; submitted: boolean }> {
+  const email = draft.email;
+  const phone = draft.phone;
+  const withoutPending = reply.replace(LEAD_PENDING, "").trim();
+  if (!email || !phone) {
+    return { reply: withoutPending || LEAD_ASK_BOTH, created: false, submitted: false };
+  }
+  const delivered = await submitChatLead({ email, phone });
+  if (!delivered.ok) return { reply: LEAD_FAILURE, created: false, submitted: false };
+  const confirmed = await confirmChatLead();
+  if (!confirmed.ok || confirmed.reply === LEAD_FAILURE) {
+    return { reply: LEAD_FAILURE, created: false, submitted: false };
+  }
+  clearStoredLeadDraft();
+  const done = confirmed.reply;
+  return {
+    reply: withoutPending ? `${withoutPending} ${done}` : done,
+    created: confirmed.lead?.created === true,
+    submitted: true,
+  };
+}
+
 export function ChatWidget() {
   const { t } = useTranslation();
   const titleId = useId();
@@ -131,6 +194,7 @@ export function ChatWidget() {
   const listRef = useRef<HTMLDivElement>(null);
   const messageCount = useRef(0);
   const sendingRef = useRef(false);
+  const leadDraftRef = useRef<LeadDraftMemory>({});
   const stickToBottomRef = useRef(true);
   const panelId = useId();
 
@@ -140,7 +204,8 @@ export function ChatWidget() {
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [limitReached, setLimitReached] = useState(false);
-  const [limitContact, setLimitContact] = useState<ChatSessionContact | null>(null);
+  const [limitContact, setLimitContact] = useState({ email: companyInfo.email, phone: companyInfo.phone });
+  const [leadPhase, setLeadPhase] = useState<"collecting" | "ready" | "submitted" | null>(null);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -148,15 +213,28 @@ export function ChatWidget() {
   }, []);
 
   useEffect(() => {
+    leadDraftRef.current = readStoredLeadDraft();
     let cancelled = false;
     void loadCurrentConversation().then((restored) => {
       if (cancelled) return;
-      setMessages((current) => mergeRestoredMessages(current, restored));
+      if (!restored.ok) {
+        setError(t("chat.restoreFailed"));
+        return;
+      }
+      setMessages((current) => mergeRestoredMessages(current, restored.messages));
+      if (restored.session?.limitReached) {
+        setLimitReached(true);
+        setLimitContact({
+          email: restored.session.contact?.email ?? companyInfo.email,
+          phone: restored.session.contact?.phone ?? companyInfo.phone,
+        });
+      }
+      setLeadPhase(restored.leadPhase);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!open) return;
@@ -243,7 +321,7 @@ export function ChatWidget() {
   };
 
   const submitMessage = async () => {
-    if (sendingRef.current || limitReached) return;
+    if (sendingRef.current) return;
 
     const message = draft.trim();
     setError(null);
@@ -265,6 +343,10 @@ export function ChatWidget() {
     setSending(true);
 
     try {
+      const found = extractContactDetails(message);
+      if (found.email) leadDraftRef.current.email = found.email;
+      if (found.phone) leadDraftRef.current.phone = found.phone;
+      if (found.email || found.phone) writeStoredLeadDraft(leadDraftRef.current);
       const result = await sendChatMessage(message);
       if (!result.ok) {
         const key =
@@ -274,9 +356,37 @@ export function ChatWidget() {
       }
       if (result.session?.limitReached) {
         setLimitReached(true);
-        if (result.session.contact) setLimitContact(result.session.contact);
+        setLimitContact({
+          email: result.session.contact?.email ?? companyInfo.email,
+          phone: result.session.contact?.phone ?? companyInfo.phone,
+        });
       }
-      appendMessage("assistant", result.reply);
+      if (result.lead?.pending) setLeadPhase("ready");
+      else if (result.lead?.created || result.lead?.duplicate) setLeadPhase("submitted");
+      let reply = result.reply;
+      let created = result.lead?.created === true;
+      if (result.lead?.pending || reply.includes(LEAD_PENDING)) {
+        const finished = await finishPendingLead(reply, leadDraftRef.current);
+        reply = finished.reply;
+        created = finished.created;
+        if (finished.submitted) setLeadPhase("submitted");
+        if (finished.created || finished.reply !== LEAD_FAILURE) {
+          if (!reply.includes(LEAD_FAILURE) && !reply.includes(LEAD_ASK_BOTH)) {
+            leadDraftRef.current = {};
+          }
+        }
+      }
+      if (reply.includes(LEAD_PENDING)) {
+        reply = LEAD_FAILURE;
+        created = false;
+      }
+      if (created) {
+        trackConversion("generate_lead", {
+          form_id: "chat_lead",
+          lead_type: "chat",
+        });
+      }
+      appendMessage("assistant", reply);
     } catch {
       setError(t("chat.errorNetwork"));
     } finally {
@@ -378,23 +488,29 @@ export function ChatWidget() {
                 </p>
               )}
             </div>
-            {limitReached && limitContact && (
+            {limitReached && (
               <p className="rounded-2xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-zinc-800" role="status">
                 {t("chat.sessionLimit")}{" "}
+                {t("chat.sessionLimitEmail")}{" "}
                 <a
-                  className="font-medium text-orange-700 underline"
-                  href={gmailComposeUrl(limitContact.email)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={`mailto:${limitContact.email}`}
+                  className="font-medium text-orange-700 underline break-all"
                 >
                   {limitContact.email}
-                </a>
-                {", "}
+                </a>{" "}
                 {t("chat.sessionLimitCall")}{" "}
-                <a className="font-medium text-orange-700 underline" href={`tel:${limitContact.phone.replace(/\s/g, "")}`}>
+                <a
+                  href={`tel:${limitContact.phone.replace(/\s/g, "")}`}
+                  className="font-medium text-orange-700 underline break-all"
+                >
                   {limitContact.phone}
                 </a>
                 .
+              </p>
+            )}
+            {leadPhase === "ready" && (
+              <p className="rounded-2xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-zinc-800" role="status">
+                {t("chat.leadReadyResume")}
               </p>
             )}
             {error && (
@@ -417,7 +533,7 @@ export function ChatWidget() {
               name="message"
               rows={2}
               value={draft}
-              disabled={sending || limitReached}
+              disabled={sending}
               placeholder={t("chat.placeholder")}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={handleInputKeyDown}
@@ -425,7 +541,7 @@ export function ChatWidget() {
             />
             <button
               type="submit"
-              disabled={sending || limitReached}
+              disabled={sending}
               className="inline-flex shrink-0 items-center justify-center rounded-lg bg-orange-600 px-3 py-2 text-sm font-medium text-white hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("chat.send")}

@@ -2,7 +2,7 @@
 
 export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_REQUEST_BODY_BYTES = 16_384;
-export const SESSION_MESSAGE_LIMIT = 30 as const;
+export const SESSION_MESSAGE_LIMIT = 20 as const;
 
 export const CONTACT_PATH = "/contact/" as const;
 
@@ -71,10 +71,18 @@ export const CHAT_ERROR_STATUS: Record<ChatErrorCode, number> = {
   INTERNAL_ERROR: 500,
 };
 
+export type ChatLeadResult = {
+  created: boolean;
+  duplicate: boolean;
+  /** The server accepted the details. The browser still has to deliver them to Web3Forms. */
+  pending?: boolean;
+};
+
 export type ChatSuccessResponse = {
   success: true;
   reply: string;
   session?: ChatSessionMeta;
+  lead?: ChatLeadResult;
 };
 
 export type ChatErrorResponse = {

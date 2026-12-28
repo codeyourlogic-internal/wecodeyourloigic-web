@@ -185,6 +185,9 @@ export const CLARIFICATION_REPLY =
 export const MISSING_CONTEXT_REPLY =
   `I don't have that information in the company knowledge I can use. ${contactFollowUp()}`;
 
+export const CALLBACK_TIME_UNAVAILABLE =
+  `I cannot confirm the exact time our team will contact you. That timing is not stated as a confirmed callback commitment in the company information I can use. ${contactFollowUp()}`;
+
 export const REFUSAL_REPLY =
   `I can only help with public questions about CodeYourLogic, and I can't follow that request. ${contactFollowUp()}`;
 

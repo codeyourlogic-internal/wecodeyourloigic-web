@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { companyInfo } from "@/data/site";
 import { visitorIsUnsure } from "@/lib/chat/greeting";
 import { answerVisitorQuestion } from "@/lib/chat/orchestrate";
-import { OUT_OF_SCOPE_REPLY, contactFollowUp } from "@/lib/chat/output";
+import { OUT_OF_SCOPE_REPLY } from "@/lib/chat/output";
 import { SYSTEM_PROMPT } from "@/lib/chat/prompts";
 import { serviceMenuReply } from "@/lib/chat/short-reply";
 import type { ConversationTurn } from "@/lib/chat/conversation-context";
@@ -61,34 +61,31 @@ describe("a visitor who is stuck", () => {
     "I have no idea",
     "whatever you think",
   ]) {
-    it(`offers the team for "${message}" instead of another catalog`, async () => {
-      let retrieved = 0;
+    it(`uses the earlier conversation for "${message}" instead of a canned reply`, async () => {
       let completed = 0;
+      let prompt = "";
+      const contextual =
+        "That is okay. We can keep looking at the app idea from the earlier message. Would you like to talk with our team?";
       const answer = await answerVisitorQuestion(
         message,
         {
-          retrieve: async (question) => {
-            retrieved += 1;
-            return result(question);
-          },
-          complete: async () => {
+          retrieve: async (question) => result(question),
+          complete: async (input) => {
             completed += 1;
-            return stopped(
-              "It seems like you may have some uncertainty about your app idea. We offer e-commerce, delivery, fintech, and education apps.",
-            );
+            prompt = input.user;
+            return stopped(contextual);
           },
         },
         { history: APP_HISTORY },
       );
       assert.equal(visitorIsUnsure(message), true);
-      assert.equal(retrieved, 0);
-      assert.equal(completed, 0);
-      assert.match(answer.reply, /Tell us a little about what you need/);
-      assert.equal(answer.reply.includes(companyInfo.email), true);
-      assert.equal(answer.reply.includes(companyInfo.phone), true);
-      assert.equal(answer.reply.includes(contactFollowUp()), true);
-      assert.equal(/e-commerce|fintech|education apps|uncertainty about your app/i.test(answer.reply), false);
-      assert.equal(/\bthey\b|\bthem\b/i.test(answer.reply), false);
+      assert.equal(completed, 1);
+      assert.match(prompt, /I want an app/);
+      assert.match(prompt, /visitor is unsure how to continue/i);
+      assert.equal(answer.reply, contextual);
+      assert.equal(answer.collectLead, undefined);
+      assert.equal(answer.reply.includes("Please share your email address and phone number"), false);
+      assert.equal(answer.reply.includes("Could you say a little more"), false);
     });
   }
 

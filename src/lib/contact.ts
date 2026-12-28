@@ -35,6 +35,10 @@ export type ContactSubmitResult =
 export const FORM_ACCESS_KEY =
   process.env.NEXT_PUBLIC_FORM_ACCESS_KEY?.trim() || "";
 
+function currentFormAccessKey(): string {
+  return process.env.NEXT_PUBLIC_FORM_ACCESS_KEY?.trim() || FORM_ACCESS_KEY;
+}
+
 type Web3FormsResponse = {
   success?: boolean;
   message?: string;
@@ -53,7 +57,8 @@ async function parseWeb3FormsResponse(
 async function submitToWeb3Forms(
   body: Record<string, string>
 ): Promise<ContactSubmitResult> {
-  if (!FORM_ACCESS_KEY) {
+  const accessKey = currentFormAccessKey();
+  if (!accessKey) {
     return {
       ok: false,
       error:
@@ -69,7 +74,7 @@ async function submitToWeb3Forms(
         Accept: "application/json",
       },
       body: JSON.stringify({
-        access_key: FORM_ACCESS_KEY,
+        access_key: accessKey,
         ...body,
       }),
     });
@@ -84,6 +89,18 @@ async function submitToWeb3Forms(
   } catch {
     return { ok: false, error: "Network error while sending" };
   }
+}
+
+/**
+ * Chatbot lead. Sends only the visitor email, phone, and a chat subject.
+ * The access key selects the same Web3Forms recipient as the other forms.
+ */
+export async function submitChatLead(input: { email: string; phone: string }): Promise<ContactSubmitResult> {
+  return submitToWeb3Forms({
+    subject: "New chatbot lead",
+    email: input.email,
+    phone: input.phone,
+  });
 }
 
 /** Contact form — free-tier JSON submit (delivered to your email). */

@@ -1,4 +1,5 @@
 import { companyInfo } from "@/data/site";
+import { visitorWantsTeamContact } from "@/lib/chat/visitor-intent";
 import { contactFollowUp } from "@/lib/chat/output";
 
 export type DirectContactKind = "phone" | "email" | "both";
@@ -115,20 +116,16 @@ export function hasSubstantiveRequest(text: string): boolean {
 
 function asksToReachPeople(text: string): boolean {
   if (isTechnicalIntegration(text) || isProjectCommunication(text) || speaksAboutTheWork(text)) return false;
-  if (/\bhow (?:can|do|to) i (?:contact|reach|connect|enquire|inquire|get in touch)\b/.test(text)) return true;
-  const asksForInformation =
-    /\b(?:what|which|features?|modules?|technolog\w*|how does|how do|steps|process|example)\b/.test(text) &&
-    !/\b(?:contact details|contact info|phone|e ?mail)\b/.test(text);
-  if (asksForInformation) return false;
-  if (/\b(?:get in touch|speak|talk|sales team|contact details|contact info|who should i contact)\b/.test(text)) {
+  // Asking how to reach the company is a request for the published details.
+  // A visitor who wants to be contacted is classified separately as connect intent.
+  if (/\bhow (?:can|do|to) (?:i|we) (?:contact|reach|connect|enquire|inquire|get in touch|call)\b/.test(text)) {
     return true;
   }
-  if (/\b(?:contact|reach|enquir\w*|inquir\w*)\b/.test(text) && (PEOPLE.test(text) || text.split(/\s+/).length <= 10)) {
-    return true;
-  }
-  // A short "connect" or "how to connect" asks for a way to reach the team.
-  // A longer sentence that merely contains "connect" and "team" does not.
-  if (/\bconnect\b/.test(text) && text.split(/\s+/).length <= 8) return true;
+  if (/\bhow to (?:connect|contact|reach|get in touch)\b/.test(text)) return true;
+  if (/\b(?:best|right) way to (?:contact|reach|get in touch)\b/.test(text)) return true;
+  if (/\bwhere (?:do|can|should) (?:i|we) (?:send|submit)\b/.test(text)) return true;
+  if (/\b(?:contact details|contact info|who should i contact|sales team|official contact)\b/.test(text)) return true;
+  if (/\breach (?:the |your )?office\b/.test(text)) return true;
   return false;
 }
 
@@ -139,6 +136,10 @@ function asksToReachPeople(text: string): boolean {
 export function directContactKind(message: string): DirectContactKind | null {
   const text = normalizeContactText(message);
   if (!text || isTechnicalIntegration(text) || isProjectCommunication(text)) return null;
+  // A visitor supplying their own address is not asking for the company email.
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(message)) return null;
+  // A callback request asks for the visitor's own details, not the company number.
+  if (visitorWantsTeamContact(message)) return null;
   // A CRM, price, or timeline question in the same message must reach retrieval.
   if (hasSubstantiveRequest(text)) return null;
   const phone = asksForPhone(text);
@@ -159,6 +160,7 @@ export function directContactKind(message: string): DirectContactKind | null {
 export function visitorAskedForContact(message: string): boolean {
   const text = normalizeContactText(message);
   if (!text || isTechnicalIntegration(text) || CADENCE_ASK.test(text)) return false;
+  if (visitorWantsTeamContact(message)) return false;
   if (asksForPhone(text) || asksForEmail(text) || asksToReachPeople(text)) return true;
   return /\b(?:meetings?|schedul\w*)\b/.test(text) && PEOPLE.test(text);
 }

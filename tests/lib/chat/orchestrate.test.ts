@@ -250,7 +250,7 @@ describe("chat orchestration", () => {
 
   it("does not pass a custom topK around the Phase 9 retriever", () => {
     const source = readFileSync("src/lib/chat/runtime.ts", "utf8");
-    assert.equal(source.includes("retrieveKnowledge"), true);
+    assert.equal(source.includes("retrieveChatKnowledge"), true);
     assert.equal(source.includes("topK"), false);
     assert.equal(source.includes("text-embedding-3-small"), false);
     const model = readFileSync("src/lib/chat/chat-model.ts", "utf8");

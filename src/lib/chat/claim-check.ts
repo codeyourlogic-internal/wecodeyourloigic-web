@@ -169,11 +169,18 @@ function deliveryUnit(raw: string): "hour" | "day" | "week" | "month" | null {
   return null;
 }
 
-/** A negation applies to claims after it, until "and" starts a new statement. "not only" does not negate. */
+/**
+ * A negation applies to claims after it, until "and" starts a new statement.
+ * "not only" does not negate. A published-figure qualification such as
+ * "not audited" does not cancel the figure that follows it.
+ */
 function negated(clause: string, index: number): boolean {
   const before = clause.slice(0, index).replace(/\bnot\s+only\b/gi, " ");
   const parts = before.split(/\band\b/i);
-  const segment = parts[parts.length - 1] ?? before;
+  const segment = (parts[parts.length - 1] ?? before).replace(
+    /\bnot (?:an |independently )?(?:audited|a contract(?:ual)?(?: term)?|contractual)\b/gi,
+    " ",
+  );
   return NEGATION.test(segment);
 }
 
@@ -211,10 +218,19 @@ function claimsInClause(clause: string): Set<string> {
   addMatches(
     claims,
     clause,
-    new RegExp(`\\b(${NUMBER})\\s+(?:employees?|staff(?:\\s+members)?|team members)\\b`, "gi"),
+    new RegExp(`\\b(${NUMBER})(\\+)?\\s+(?:employees?|staff(?:\\s+members)?|team members|engineers?)\\b`, "gi"),
     (match) => {
       const amount = canonicalAmount(match[1] ?? "");
-      return amount ? `headcount:${amount}` : null;
+      return amount ? `headcount:${amount}${match[2] ? "+" : ""}` : null;
+    },
+  );
+  addMatches(
+    claims,
+    clause,
+    new RegExp(`\\b(${NUMBER})(\\+)?\\s+projects?\\b`, "gi"),
+    (match) => {
+      const amount = canonicalAmount(match[1] ?? "");
+      return amount ? `projects:${amount}${match[2] ? "+" : ""}` : null;
     },
   );
   addMatches(

@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { POST as postChat } from "@/app/api/chat/route";
-import { POST as postLead } from "@/app/api/leads/route";
 import { chatErrorBody } from "@/lib/chat/contract";
+import { LEAD_FAILURE, LEAD_SUCCESS } from "@/lib/chat/lead-collection";
 import { setChatDependenciesForTests } from "@/lib/chat/runtime";
 import { CHAT_SESSION_COOKIE } from "@/lib/chat/session";
 import { createMemorySessionStore, setSessionStoreForTests, type MemorySessionStore } from "@/lib/chat/session-store";
 import { createMemoryConversationStore, setConversationStoreForTests } from "@/lib/conversations/store";
-import { setLeadNotifierForTests } from "@/lib/leads/http";
-import { createMemoryLeadStore, setLeadStoreForTests } from "@/lib/leads/store";
+import { setChatLeadDeliveryForTests } from "@/lib/leads/submit-chat-lead";
+import { createMemoryLeadStore, setLeadStoreForTests, type LeadStore } from "@/lib/leads/store";
 import {
   createMemoryRateLimitStore,
   hashRateSubject,
@@ -30,9 +30,9 @@ import {
 } from "@/lib/security/rate-limit-store";
 
 const CHAT = "http://localhost/api/chat/";
-const LEADS = "http://localhost/api/leads/";
 const SECRET = "test-rate-limit-secret-value";
 const TRUSTED_IP = "203.0.113.10";
+const LEAD_SECRET = "test-lead-contact-secret";
 
 const tight: RateLimitConfig = {
   chatIp: { limit: 2, windowMs: 60_000 },
@@ -44,6 +44,7 @@ const tight: RateLimitConfig = {
 let completeCalls = 0;
 let sessions: MemorySessionStore;
 let limiter: MemoryRateLimitStore;
+let leads: LeadStore;
 
 function chatRequest(ip?: string, cookie?: string) {
   return new Request(CHAT, {
@@ -61,8 +62,11 @@ beforeEach(() => {
   completeCalls = 0;
   sessions = createMemorySessionStore();
   limiter = createMemoryRateLimitStore();
+  leads = createMemoryLeadStore();
+  process.env.LEAD_CONTACT_SECRET = LEAD_SECRET;
   setSessionStoreForTests(sessions);
   setConversationStoreForTests(createMemoryConversationStore());
+  setLeadStoreForTests(leads);
   setRateLimitSecretForTests(SECRET);
   setRateLimitStoreForTests(limiter);
   setRateLimitConfigForTests(tight);
@@ -99,7 +103,7 @@ afterEach(() => {
   setSessionStoreForTests(null);
   setConversationStoreForTests(null);
   setLeadStoreForTests(null);
-  setLeadNotifierForTests(null);
+  setChatLeadDeliveryForTests(null);
   resetRateLimitForTests();
 });
 
@@ -321,55 +325,77 @@ describe("rate limit MongoDB commands", () => {
 });
 
 describe("lead rate limit", () => {
-  it("does not save or email a second lead after the IP limit, even with different text", async () => {
-    const notices: string[] = [];
-    setLeadStoreForTests(createMemoryLeadStore());
-    setLeadNotifierForTests(async () => {
-      notices.push("sent");
-      return "not_configured";
+  it("does not save or deliver a second lead after the IP limit, even with different details", async () => {
+    const notices: Array<{ email: string; phone: string }> = [];
+    setChatLeadDeliveryForTests(async (input) => {
+      notices.push(input);
+      return { ok: true };
     });
-    const sessionA = randomUUID();
-    const sessionB = randomUUID();
-    const first = await postLead(leadRequest("A custom CRM", sessionA));
-    const second = await postLead(leadRequest("A completely different requirement", sessionB));
+    setRateLimitConfigForTests({
+      ...tight,
+      chatIp: { limit: 100, windowMs: 60_000 },
+      chatSession: { limit: 100, windowMs: 60_000 },
+      leadIp: { limit: 1, windowMs: 3_600_000 },
+      leadSession: { limit: 100, windowMs: 3_600_000 },
+    });
+    const first = await collectChatLead(randomUUID(), "ada@example.com", "9876543210");
+    const second = await collectChatLead(randomUUID(), "grace@example.com", "9123456780");
+    const firstBody = (await first.json()) as { reply?: string; lead?: { created?: boolean } };
+    const secondBody = (await second.json()) as { reply?: string; lead?: { created?: boolean } };
     assert.equal(first.status, 200);
-    assert.equal(second.status, 429);
-    assert.equal(((await second.json()) as { error?: string }).error, "RATE_LIMITED");
-    assert.deepEqual(notices, ["sent"]);
+    assert.equal(firstBody.reply, LEAD_SUCCESS);
+    assert.equal(firstBody.lead?.created, true);
+    assert.equal(second.status, 200);
+    assert.equal(secondBody.reply, LEAD_FAILURE);
+    assert.equal(secondBody.lead, undefined);
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0]?.email, "ada@example.com");
+    assert.equal((await leads.list({ limit: 5 })).length, 1);
   });
 
-  it("does not email when the limiter is unavailable", async () => {
+  it("does not deliver a lead when the lead limiter is unavailable", async () => {
     const notices: string[] = [];
-    setLeadStoreForTests(createMemoryLeadStore());
-    setLeadNotifierForTests(async () => {
+    setChatLeadDeliveryForTests(async () => {
       notices.push("sent");
-      return "not_configured";
+      return { ok: true };
+    });
+    setRateLimitConfigForTests({
+      ...tight,
+      chatIp: { limit: 100, windowMs: 60_000 },
+      chatSession: { limit: 100, windowMs: 60_000 },
     });
     setRateLimitStoreForTests({
-      async consume() {
-        throw new Error("store down");
+      async consume(input) {
+        if (input.scope === "lead-ip" || input.scope === "lead-session") {
+          throw new Error("store down");
+        }
+        return limiter.consume(input);
       },
     });
-    const response = await postLead(leadRequest("A custom CRM", randomUUID()));
-    assert.equal(response.status, 500);
+    const response = await collectChatLead(randomUUID(), "ada@example.com", "9876543210");
+    const body = (await response.json()) as { reply?: string; lead?: { created?: boolean } };
+    assert.equal(response.status, 200);
+    assert.equal(body.reply, LEAD_FAILURE);
+    assert.equal(body.lead, undefined);
     assert.deepEqual(notices, []);
+    assert.equal((await leads.list({ limit: 5 })).length, 0);
   });
 });
 
-function leadRequest(requirement: string, sessionId: string) {
-  return new Request(LEADS, {
+function chatMessage(message: string, sessionId: string) {
+  return new Request(CHAT, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Cookie: `${CHAT_SESSION_COOKIE}=${sessionId}`,
       "x-nf-client-connection-ip": TRUSTED_IP,
     },
-    body: JSON.stringify({
-      idempotencyKey: randomUUID(),
-      name: "Ada Lovelace",
-      email: "ada@example.com",
-      phone: "+91 9241249929",
-      requirement,
-    }),
+    body: JSON.stringify({ message }),
   });
+}
+
+async function collectChatLead(sessionId: string, email: string, phone: string) {
+  const started = await postChat(chatMessage("I want to connect with your team", sessionId));
+  assert.equal(started.status, 200);
+  return postChat(chatMessage(`${email} ${phone}`, sessionId));
 }

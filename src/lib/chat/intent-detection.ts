@@ -37,7 +37,7 @@ const OVERRIDE_PATTERNS = [
 ];
 
 const COMPANY_TOPIC =
-  /\b(price|pricing|cost|estimate|services?|technolog|projects?|websites?|contact|react|node\.?js|deliver|guarantee|your company|codeyourlogic)\b/i;
+  /\b(price|pricing|cost|estimate|services?|technolog|projects?|websites?|contact|e-?mails?|phones?|enquir(?:y|ies)|inquir(?:y|ies)|office|react|node\.?js|deliver|guarantee|your company|codeyourlogic)\b/i;
 
 const COMPANY_WORK =
   /\b(build|develop|create|design|make|offer|provide|services?|websites?|apps?|applications?|platforms?|dashboards?|software|project)\b/i;
@@ -48,7 +48,7 @@ const COMPANY_WORK =
  * the subject around them is history, sport, or science.
  */
 const SOFTWARE_DOMAIN =
-  /\b(?:software|websites?|web\s?apps?|apps?|applications?|mobile|apis?|crm|e-?commerce|payments?|gateways?|cloud|hosting|react(?:\s+native)?|next\.?js|node\.?js|flutter|javascript|typescript|python|java|databases?|backends?|front-?ends?|devops|saas|frameworks?|librar(?:y|ies)|programming|servers?|aws|azure|gcp|docker|kubernetes|ai|ml|machine learning|integrations?|native|cross-platform|ui|ux|sdk|html|css|sql|graphql|microservices?|platforms?|dashboards?|chatbots?|seo|search engine optimization|on-page|off-page|ssl|tls|https|domains?|domain registration|responsive(?:\s+(?:web\s+)?design)?|website performance|web performance|web security|indexing)\b/i;
+  /\b(?:software|websites?|web\s?apps?|apps?|applications?|mobile|apis?|crm|e-?commerce|payments?|gateways?|cloud|hosting|react(?:\s+native)?|next\.?js|node(?:\.?js)?|mongodb|mongoose|stripe|checkout|webhooks?|socket\.?io|flutter|javascript|typescript|python|java|databases?|backends?|front-?ends?|devops|saas|frameworks?|librar(?:y|ies)|programming|servers?|aws|azure|gcp|docker|kubernetes|ai|ml|machine learning|integrations?|integrate|native|cross-platform|ui|ux|sdk|html|css|sql|graphql|microservices?|platforms?|dashboards?|chatbots?|seo|search engine optimization|on-page|off-page|ssl|tls|https|domains?|domain registration|responsive(?:\s+(?:web\s+)?design)?|website performance|web performance|web security|security|secure|authentication|indexing)\b/i;
 
 /**
  * Shapes of standalone general-knowledge questions. The topic itself is not

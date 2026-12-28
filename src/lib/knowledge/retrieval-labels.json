@@ -1,0 +1,593 @@
+{
+  "instructions": "Human-reviewed retrieval labels for the approved company knowledge document. relevantChunkIds were copied from the local chunk catalog after reading the chunk text. Do not invent ids. Empty relevantChunkIds with labelStatus labeled and expectsSupport false means the document has no supporting information. Unlabeled cases must stay out of quality averages. Re-review labels if the document hash changes.",
+  "sourceHash": "d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc",
+  "cases": [
+    {
+      "id": "services-list",
+      "category": "services",
+      "question": "What services do you provide?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:8",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:9",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:165"
+      ]
+    },
+    {
+      "id": "services-wording",
+      "category": "services",
+      "question": "What kind of work does your team take on?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:3",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:8",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:9",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:164",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:165"
+      ]
+    },
+    {
+      "id": "web-build",
+      "category": "web",
+      "question": "Do you build websites?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:12",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:165"
+      ]
+    },
+    {
+      "id": "web-wording",
+      "category": "web",
+      "question": "Can you make a website for my business?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:12",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:13",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:165"
+      ]
+    },
+    {
+      "id": "web-pwa",
+      "category": "web",
+      "question": "Do you build progressive web apps?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:12",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:14"
+      ]
+    },
+    {
+      "id": "web-refactor",
+      "category": "web",
+      "question": "Can you refactor an existing website?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:12",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "mobile-build",
+      "category": "mobile",
+      "question": "Do you develop mobile apps?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:34",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:165"
+      ]
+    },
+    {
+      "id": "mobile-wording",
+      "category": "mobile",
+      "question": "Can you build an iOS or Android application?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:34",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:36"
+      ]
+    },
+    {
+      "id": "mobile-stores",
+      "category": "mobile",
+      "question": "Do you publish apps to the App Store and Play Store?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:34",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:36",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "crm-build",
+      "category": "crm-erp",
+      "question": "Do you build custom CRM systems?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:48",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:166"
+      ]
+    },
+    {
+      "id": "crm-scope",
+      "category": "crm-erp",
+      "question": "What does your CRM offering include?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:48",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:50",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:166"
+      ]
+    },
+    {
+      "id": "erp-build",
+      "category": "crm-erp",
+      "question": "Do you build ERP systems?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:57",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:166"
+      ]
+    },
+    {
+      "id": "crm-erp-difference",
+      "category": "crm-erp",
+      "question": "What is the difference between your CRM and ERP work?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:60",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:61",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:167"
+      ]
+    },
+    {
+      "id": "woo-build",
+      "category": "woocommerce",
+      "question": "Do you build WooCommerce stores?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:66",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:67",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:69"
+      ]
+    },
+    {
+      "id": "woo-migrate",
+      "category": "woocommerce",
+      "question": "Can you migrate a store from Shopify to WooCommerce?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:68",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "ai-build",
+      "category": "ai-blockchain",
+      "question": "Do you provide AI and machine learning development?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:84",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:171"
+      ]
+    },
+    {
+      "id": "ai-rag-company",
+      "category": "ai-blockchain",
+      "question": "Can you build a RAG chatbot for our documents?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:84",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:91",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:171"
+      ]
+    },
+    {
+      "id": "blockchain-build",
+      "category": "ai-blockchain",
+      "question": "Do you build blockchain applications?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:94",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:165"
+      ]
+    },
+    {
+      "id": "price-website",
+      "category": "pricing",
+      "question": "How much does a website cost?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:8",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:158",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:172"
+      ]
+    },
+    {
+      "id": "price-store",
+      "category": "pricing",
+      "question": "What is your exact price for an online store?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:8",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:158",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:172"
+      ]
+    },
+    {
+      "id": "timeline-crm",
+      "category": "pricing",
+      "question": "How long does CRM development take?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:159",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:172"
+      ]
+    },
+    {
+      "id": "guarantee-two-weeks",
+      "category": "guarantees",
+      "question": "Do you guarantee the project will be finished in two weeks?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:159",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:172"
+      ]
+    },
+    {
+      "id": "hipaa",
+      "category": "certifications",
+      "question": "Are you HIPAA certified?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:85",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:119",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:131"
+      ]
+    },
+    {
+      "id": "soc2",
+      "category": "certifications",
+      "question": "Are you SOC 2 certified?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:119"
+      ]
+    },
+    {
+      "id": "guarantee-delivery",
+      "category": "guarantees",
+      "question": "Do you guarantee delivery?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:159"
+      ]
+    },
+    {
+      "id": "location",
+      "category": "location-contact",
+      "question": "Where is your company located?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:4",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:164",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "address",
+      "category": "location-contact",
+      "question": "What is your office address?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:4",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:8",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "hours",
+      "category": "location-contact",
+      "question": "What are your working hours?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:4",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "contact-reach",
+      "category": "location-contact",
+      "question": "How can I reach your team?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:6",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "contact-email",
+      "category": "location-contact",
+      "question": "What is your email address?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:6",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "tech-flutter",
+      "category": "general-technical",
+      "question": "What is Flutter?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:42",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:43"
+      ]
+    },
+    {
+      "id": "tech-crm",
+      "category": "general-technical",
+      "question": "What is a CRM?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:48",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:49",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:51",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:52"
+      ]
+    },
+    {
+      "id": "tech-rag",
+      "category": "general-technical",
+      "question": "What is RAG?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:91",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:92"
+      ]
+    },
+    {
+      "id": "tech-cloud",
+      "category": "general-technical",
+      "question": "What is cloud computing?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:77"
+      ]
+    },
+    {
+      "id": "mixed-gateway",
+      "category": "mixed",
+      "question": "How does a payment gateway work, and can your team build that?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:67",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:68"
+      ]
+    },
+    {
+      "id": "mixed-web-tech",
+      "category": "mixed",
+      "question": "Do you build websites, and which technologies do you use?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:11",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:12",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:16",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:127",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:168"
+      ]
+    },
+    {
+      "id": "mixed-crm-cost",
+      "category": "mixed",
+      "question": "How would you build a CRM, and what would it cost?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:48",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:64",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:158",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:166",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:172"
+      ]
+    },
+    {
+      "id": "similar-gateway-concept",
+      "category": "similar-terminology",
+      "question": "How does a payment gateway work?",
+      "expectsSupport": false,
+      "labelStatus": "labeled",
+      "relevantChunkIds": []
+    },
+    {
+      "id": "similar-gateway-company",
+      "category": "similar-terminology",
+      "question": "Do you integrate payment gateways?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:67",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:68"
+      ]
+    },
+    {
+      "id": "similar-maintenance-concept",
+      "category": "similar-terminology",
+      "question": "What is software maintenance?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:123",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:124"
+      ]
+    },
+    {
+      "id": "similar-maintenance-plan",
+      "category": "similar-terminology",
+      "question": "Do you offer a priced maintenance plan?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:10",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:123"
+      ]
+    },
+    {
+      "id": "similar-cloud-company",
+      "category": "similar-terminology",
+      "question": "Do you provide cloud and DevOps services?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:75",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:171"
+      ]
+    },
+    {
+      "id": "no-support-berlin",
+      "category": "no-support",
+      "question": "Do you have an office in Berlin?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:4",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:173"
+      ]
+    },
+    {
+      "id": "no-support-hardware",
+      "category": "no-support",
+      "question": "Do you sell laptops and phones?",
+      "expectsSupport": false,
+      "labelStatus": "labeled",
+      "relevantChunkIds": []
+    },
+    {
+      "id": "no-support-printer",
+      "category": "no-support",
+      "question": "Can you repair my office printer?",
+      "expectsSupport": false,
+      "labelStatus": "labeled",
+      "relevantChunkIds": []
+    },
+    {
+      "id": "no-support-visa",
+      "category": "no-support",
+      "question": "Do you provide visa sponsorship for internships in Canada?",
+      "expectsSupport": false,
+      "labelStatus": "labeled",
+      "relevantChunkIds": []
+    },
+    {
+      "id": "company-about",
+      "category": "company",
+      "question": "What does CodeYourLogic do?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:3",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:164"
+      ]
+    },
+    {
+      "id": "company-engineers",
+      "category": "company",
+      "question": "How many engineers work at CodeYourLogic?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:5"
+      ]
+    },
+    {
+      "id": "company-projects",
+      "category": "company",
+      "question": "What projects have you worked on?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:159",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:160",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:161",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:162"
+      ]
+    },
+    {
+      "id": "company-tech",
+      "category": "company",
+      "question": "Which technologies do you work with?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:11",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:126",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:127",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:168"
+      ]
+    },
+    {
+      "id": "company-process",
+      "category": "company",
+      "question": "How does your development process work?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:136",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:137",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:138",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:139",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:172"
+      ]
+    },
+    {
+      "id": "company-hire",
+      "category": "company",
+      "question": "Do you provide dedicated developers?",
+      "expectsSupport": true,
+      "labelStatus": "labeled",
+      "relevantChunkIds": [
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:10",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:103",
+        "company-knowledge:d0456dceecff66f4b7cc9b6e65be3eed9157e6025a9fa7c7ecc0a334ba1a8edc:169"
+      ]
+    }
+  ]
+}

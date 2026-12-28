@@ -64,6 +64,7 @@ function sessionIdFromPair(pair: string): string {
 }
 
 beforeEach(() => {
+  process.env.LEAD_CONTACT_SECRET = "test-lead-contact-secret";
   retrieveCalls = 0;
   completeCalls = 0;
   usePermissiveRateLimitForTests();
@@ -121,7 +122,7 @@ describe("chat session store", () => {
   it("accepts messages 1 through 29 and keeps the same generation", async () => {
     const id = randomUUID();
     let generation = "";
-    for (let count = 1; count <= 29; count += 1) {
+    for (let count = 1; count < SESSION_MESSAGE_LIMIT; count += 1) {
       const reserved = await store.reserve(id);
       assert.equal(reserved.accepted, true);
       assert.equal(reserved.used, count);
@@ -129,23 +130,23 @@ describe("chat session store", () => {
       assert.equal(reserved.generation, generation);
       assert.equal(await store.commit(reserved), true);
     }
-    assert.equal(store.snapshot(id)?.used, 29);
+    assert.equal(store.snapshot(id)?.used, SESSION_MESSAGE_LIMIT - 1);
     assert.equal(store.snapshot(id)?.holds.length, 0);
   });
 
   it("accepts message 30 and rejects message 31 without adding another hold", async () => {
     const id = randomUUID();
-    for (let count = 0; count < 29; count += 1) {
+    for (let count = 0; count < SESSION_MESSAGE_LIMIT - 1; count += 1) {
       const reserved = await store.reserve(id);
       assert.equal(await store.commit(reserved), true);
     }
     const thirtieth = await store.reserve(id);
     assert.equal(thirtieth.accepted, true);
-    assert.equal(thirtieth.used, 30);
+    assert.equal(thirtieth.used, SESSION_MESSAGE_LIMIT);
     assert.equal(await store.commit(thirtieth), true);
     const rejected = await store.reserve(id);
     assert.equal(rejected.accepted, false);
-    assert.equal(rejected.used, 30);
+    assert.equal(rejected.used, SESSION_MESSAGE_LIMIT);
     assert.equal(store.snapshot(id)?.holds.some((hold) => hold.token === rejected.token), false);
   });
 
@@ -213,14 +214,14 @@ describe("chat session store", () => {
 
   it("accepts exactly one of two reservations at the 30-message boundary", async () => {
     const id = randomUUID();
-    for (let count = 0; count < 29; count += 1) {
+    for (let count = 0; count < SESSION_MESSAGE_LIMIT - 1; count += 1) {
       const reserved = await store.reserve(id);
       assert.equal(await store.commit(reserved), true);
     }
     const [first, second] = await Promise.all([store.reserve(id), store.reserve(id)]);
     const accepted = [first, second].filter((item) => item.accepted);
     assert.equal(accepted.length, 1);
-    assert.equal(store.snapshot(id)?.used, 30);
+    assert.equal(store.snapshot(id)?.used, SESSION_MESSAGE_LIMIT);
     assert.equal(store.snapshot(id)?.holds.length, 1);
   });
 
@@ -306,9 +307,9 @@ describe("POST /api/chat session limit", () => {
     assert.equal(store.snapshot(sessionIdFromPair(cookie))?.used, 2);
   });
 
-  it("answers messages 1 through 29", async () => {
+  it("answers messages 1 through 19", async () => {
     let cookie: string | undefined;
-    for (let count = 1; count <= 29; count += 1) {
+    for (let count = 1; count < SESSION_MESSAGE_LIMIT; count += 1) {
       const response = await post(`Message ${count}`, cookie);
       cookie = cookiePair(response);
       const body = (await response.json()) as {
@@ -321,13 +322,13 @@ describe("POST /api/chat session limit", () => {
       assert.equal(body.session.remaining, SESSION_MESSAGE_LIMIT - count);
       assert.equal(body.session.limitReached, false);
     }
-    assert.equal(retrieveCalls, 29);
-    assert.equal(completeCalls, 29);
+    assert.equal(retrieveCalls, SESSION_MESSAGE_LIMIT - 1);
+    assert.equal(completeCalls, SESSION_MESSAGE_LIMIT - 1);
   });
 
-  it("answers message 30 normally and reports that the limit is reached", async () => {
+  it("answers message 20 normally and reports that the limit is reached", async () => {
     let cookie: string | undefined;
-    for (let count = 0; count < 29; count += 1) {
+    for (let count = 0; count < SESSION_MESSAGE_LIMIT - 1; count += 1) {
       const response = await post("What services do you provide?", cookie);
       cookie = cookiePair(response);
     }
@@ -343,8 +344,9 @@ describe("POST /api/chat session limit", () => {
       };
     };
     assert.equal(response.status, 200);
-    assert.equal(body.reply, ANSWER);
-    assert.equal(body.session.used, 30);
+    assert.equal(body.reply.startsWith(ANSWER), true);
+    assert.match(body.reply, /email address and phone number/);
+    assert.equal(body.session.used, SESSION_MESSAGE_LIMIT);
     assert.equal(body.session.remaining, 0);
     assert.equal(body.session.limitReached, true);
     assert.equal(body.session.contact?.email, companyInfo.email);
@@ -354,9 +356,9 @@ describe("POST /api/chat session limit", () => {
     assert.equal(completeCalls, beforeRetrieve + 1);
   });
 
-  it("rejects message 31 before retrieval or the chat model", async () => {
+  it("rejects message 21 before retrieval or the chat model", async () => {
     let cookie: string | undefined;
-    for (let count = 0; count < 30; count += 1) {
+    for (let count = 0; count < SESSION_MESSAGE_LIMIT; count += 1) {
       const response = await post("What services do you provide?", cookie);
       cookie = cookiePair(response);
     }
@@ -370,15 +372,34 @@ describe("POST /api/chat session limit", () => {
     };
     assert.equal(response.status, 200);
     assert.equal(body.success, true);
-    assert.equal(body.reply.includes(companyInfo.email), true);
-    assert.equal(body.reply.includes(companyInfo.phone), true);
+    assert.match(body.reply, /email address and phone number/);
+    assert.equal(body.reply.includes(companyInfo.email), false);
     assert.equal(body.reply.includes("Contact Team"), false);
     assert.equal(body.reply.includes(CONTACT_PATH), false);
-    assert.equal(body.session.used, 30);
+    assert.equal(body.session.used, SESSION_MESSAGE_LIMIT);
     assert.equal(body.session.limitReached, true);
     assert.equal(body.session.contact?.path, CONTACT_PATH);
     assert.equal(retrieveCalls, beforeRetrieve);
     assert.equal(completeCalls, beforeComplete);
+  });
+
+  it("updates lastSeen for post-limit lead collection without raising the counter", async () => {
+    let cookie: string | undefined;
+    for (let count = 0; count < SESSION_MESSAGE_LIMIT; count += 1) {
+      const response = await post("What services do you provide?", cookie);
+      cookie = cookiePair(response);
+    }
+    const sessionId = sessionIdFromPair(cookie ?? "");
+    const before = store.snapshot(sessionId);
+    assert.equal(before?.used, SESSION_MESSAGE_LIMIT);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const response = await post("Please contact me", cookie);
+    const body = (await response.json()) as { session: { used: number; limitReached: boolean } };
+    assert.equal(body.session.used, SESSION_MESSAGE_LIMIT);
+    assert.equal(body.session.limitReached, true);
+    const after = store.snapshot(sessionId);
+    assert.equal(after?.used, SESSION_MESSAGE_LIMIT);
+    assert.equal((after?.lastSeen ?? 0) > (before?.lastSeen ?? 0), true);
   });
 
   it("does not consume a slot for an invalid request", async () => {
@@ -399,7 +420,7 @@ describe("POST /api/chat session limit", () => {
 
   it("accepts one concurrent request and rejects the other at the boundary", async () => {
     let cookie: string | undefined;
-    for (let count = 0; count < 29; count += 1) {
+    for (let count = 0; count < SESSION_MESSAGE_LIMIT - 1; count += 1) {
       const response = await post("What services do you provide?", cookie);
       cookie = cookiePair(response);
     }
@@ -409,14 +430,14 @@ describe("POST /api/chat session limit", () => {
       (await first.json()) as { reply: string; session: { limitReached: boolean } },
       (await second.json()) as { reply: string; session: { limitReached: boolean } },
     ];
-    const answers = bodies.filter((body) => body.reply === ANSWER);
-    const rejected = bodies.filter((body) => body.reply.includes(companyInfo.email));
+    const answers = bodies.filter((body) => body.reply.startsWith(ANSWER));
+    const rejected = bodies.filter((body) => body.reply.includes("email address and phone number") && !body.reply.startsWith(ANSWER));
     assert.equal(answers.length, 1);
     assert.equal(rejected.length, 1);
     assert.equal(answers[0]?.session.limitReached, true);
     assert.equal(retrieveCalls, beforeRetrieve + 1);
     assert.equal(completeCalls, beforeRetrieve + 1);
-    assert.equal(store.snapshot(sessionIdFromPair(cookie ?? ""))?.used, 30);
+    assert.equal(store.snapshot(sessionIdFromPair(cookie ?? ""))?.used, SESSION_MESSAGE_LIMIT);
   });
 
   it("counts two concurrent first requests for the same session id", async () => {
@@ -494,6 +515,18 @@ describe("POST /api/chat session limit", () => {
       },
       async readGeneration() {
         return null;
+      },
+      async readSnapshot() {
+        return null;
+      },
+      async touchLastSeen() {
+        return false;
+      },
+      async readLeadState() {
+        return null;
+      },
+      async writeLeadState() {
+        return;
       },
     });
     const response = await post("What services do you provide?");

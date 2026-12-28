@@ -40,12 +40,30 @@ export type SessionMutation = {
   token: string;
 };
 
+export type SessionLeadState = {
+  phase: "collecting" | "ready" | "submitted";
+  draft: string | null;
+};
+
+export type SessionSnapshot = {
+  generation: string;
+  used: number;
+  lastSeen: number;
+  leadPhase: SessionLeadState["phase"] | null;
+};
+
 export type SessionStore = {
   reserve(sessionId: string): Promise<ReservedSession>;
   commit(input: SessionMutation): Promise<boolean>;
   rollback(input: SessionMutation): Promise<boolean>;
   /** The generation stored on the session, or null when no document exists. Does not reserve or reset. */
   readGeneration(sessionId: string): Promise<string | null>;
+  /** Cookie-scoped session metadata. Does not return the encrypted lead draft. */
+  readSnapshot(sessionId: string): Promise<SessionSnapshot | null>;
+  /** Records post-limit lead activity without changing the message counter. */
+  touchLastSeen(sessionId: string, generation: string): Promise<boolean>;
+  readLeadState(sessionId: string): Promise<SessionLeadState | null>;
+  writeLeadState(sessionId: string, state: SessionLeadState): Promise<void>;
 };
 
 type SessionDocument = {
@@ -54,6 +72,8 @@ type SessionDocument = {
   used: number;
   lastSeen: Date;
   holds: SessionHold[];
+  leadPhase?: "collecting" | "ready" | "submitted";
+  leadDraft?: string | null;
 };
 
 /**
@@ -125,6 +145,7 @@ export async function retryOnDuplicateKey<T>(operation: () => Promise<T>): Promi
 export type MemorySessionStore = SessionStore & {
   snapshot(sessionId: string): SessionRecord | null;
   ids(): string[];
+  expireForTests(sessionId: string): void;
 };
 
 /**
@@ -137,6 +158,7 @@ export function createMemorySessionStore(options?: {
   createGeneration?: () => string;
 }): MemorySessionStore {
   const records = new Map<string, SessionRecord>();
+  const leads = new Map<string, SessionLeadState>();
   const tails = new Map<string, Promise<void>>();
   const now = options?.now ?? (() => new Date());
   const createGeneration = options?.createGeneration ?? randomUUID;
@@ -183,12 +205,14 @@ export function createMemorySessionStore(options?: {
       const token = randomUUID();
       const generation = createGeneration();
       return exclusive(sessionId, () => {
-        const next = reserveRecord(records.get(sessionId) ?? null, {
+        const previous = records.get(sessionId) ?? null;
+        const next = reserveRecord(previous, {
           id: sessionId,
           token,
           now: now().getTime(),
           generation,
         });
+        if (!previous || previous.generation !== next.generation) leads.delete(sessionId);
         records.set(sessionId, next);
         return outcome(next, token);
       });
@@ -215,6 +239,37 @@ export function createMemorySessionStore(options?: {
     },
     readGeneration(sessionId) {
       return Promise.resolve(records.get(sessionId)?.generation ?? null);
+    },
+    readSnapshot(sessionId) {
+      const record = records.get(sessionId);
+      if (!record) return Promise.resolve(null);
+      return Promise.resolve({
+        generation: record.generation,
+        used: record.used,
+        lastSeen: record.lastSeen,
+        leadPhase: leads.get(sessionId)?.phase ?? null,
+      });
+    },
+    touchLastSeen(sessionId, generation) {
+      return exclusive(sessionId, () => {
+        const current = records.get(sessionId);
+        if (!current || current.generation !== generation) return false;
+        if (now().getTime() - current.lastSeen >= SESSION_IDLE_MS) return false;
+        records.set(sessionId, { ...current, lastSeen: now().getTime() });
+        return true;
+      });
+    },
+    readLeadState(sessionId) {
+      return Promise.resolve(leads.get(sessionId) ?? null);
+    },
+    writeLeadState(sessionId, state) {
+      leads.set(sessionId, state);
+      return Promise.resolve();
+    },
+    expireForTests(sessionId) {
+      const current = records.get(sessionId);
+      if (!current) return;
+      records.set(sessionId, { ...current, lastSeen: now().getTime() - SESSION_IDLE_MS });
     },
   };
 }
@@ -281,6 +336,8 @@ function reservePipeline(input: { token: string; now: Date; generation: string }
           ],
         },
         lastSeen: { $cond: [{ $or: [expired, belowLimit] }, input.now, "$lastSeen"] },
+        leadPhase: { $cond: [expired, "$$REMOVE", "$leadPhase"] },
+        leadDraft: { $cond: [expired, "$$REMOVE", "$leadDraft"] },
         holds: {
           $cond: [
             expired,
@@ -377,6 +434,68 @@ const mongoSessionStore: SessionStore = {
       const collection = await sessionCollection();
       const document = await collection.findOne({ _id: sessionId }, { projection: { generation: 1 } });
       return typeof document?.generation === "string" && document.generation ? document.generation : null;
+    } catch (error) {
+      if (error instanceof SessionStoreError) throw error;
+      failStore(error);
+    }
+  },
+  async readSnapshot(sessionId) {
+    try {
+      const collection = await sessionCollection();
+      const document = await collection.findOne(
+        { _id: sessionId },
+        { projection: { generation: 1, used: 1, lastSeen: 1, leadPhase: 1 } },
+      );
+      if (!document || typeof document.generation !== "string" || !document.generation) return null;
+      const leadPhase =
+        document.leadPhase === "collecting" || document.leadPhase === "ready" || document.leadPhase === "submitted"
+          ? document.leadPhase
+          : null;
+      return {
+        generation: document.generation,
+        used: typeof document.used === "number" ? document.used : 0,
+        lastSeen: document.lastSeen instanceof Date ? document.lastSeen.getTime() : 0,
+        leadPhase,
+      };
+    } catch (error) {
+      if (error instanceof SessionStoreError) throw error;
+      failStore(error);
+    }
+  },
+  async touchLastSeen(sessionId, generation) {
+    try {
+      const collection = await sessionCollection();
+      const cutoff = new Date(Date.now() - SESSION_IDLE_MS);
+      const result = await collection.updateOne(
+        { _id: sessionId, generation, lastSeen: { $gt: cutoff } },
+        { $set: { lastSeen: new Date() } },
+      );
+      return result.matchedCount === 1;
+    } catch (error) {
+      if (error instanceof SessionStoreError) throw error;
+      failStore(error);
+    }
+  },
+  async readLeadState(sessionId) {
+    try {
+      const collection = await sessionCollection();
+      const document = await collection.findOne({ _id: sessionId }, { projection: { leadPhase: 1, leadDraft: 1 } });
+      if (document?.leadPhase !== "collecting" && document?.leadPhase !== "ready" && document?.leadPhase !== "submitted") {
+        return null;
+      }
+      return { phase: document.leadPhase, draft: document.leadDraft ?? null };
+    } catch (error) {
+      if (error instanceof SessionStoreError) throw error;
+      failStore(error);
+    }
+  },
+  async writeLeadState(sessionId, state) {
+    try {
+      const collection = await sessionCollection();
+      await collection.updateOne(
+        { _id: sessionId },
+        { $set: { leadPhase: state.phase, leadDraft: state.draft } },
+      );
     } catch (error) {
       if (error instanceof SessionStoreError) throw error;
       failStore(error);

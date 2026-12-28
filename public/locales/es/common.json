@@ -2169,9 +2169,12 @@
     "leadNotConnected": "El envío de leads aún no está conectado. No se envió nada.",
     "leadNameRequired": "Introduzca su nombre.",
     "leadProjectRequired": "Describa su proyecto.",
-    "sessionLimit": "Este chat ha alcanzado su límite. Puede escribir a",
+    "sessionLimit": "Este chat ha alcanzado su límite. Comparta su correo electrónico y su número de teléfono para que nuestro equipo pueda contactarle.",
+    "sessionLimitEmail": "También puede contactarnos en",
     "sessionLimitCall": "o llamar al",
     "sessionLimitContact": "Proporcione sus datos haciendo clic en Contact Team arriba.",
+    "restoreFailed": "No se pudo restaurar el chat anterior. Puede seguir conversando o actualizar la página e intentarlo de nuevo.",
+    "leadReadyResume": "Sus datos de contacto están guardados en este chat, pero el envío no está confirmado. Vuelva a enviar su correo y teléfono si desea reintentarlo.",
     "errors": {
       "invalidJson": "No se pudo leer el mensaje. Inténtelo de nuevo.",
       "invalidContentType": "No se pudo enviar el mensaje. Inténtelo de nuevo.",

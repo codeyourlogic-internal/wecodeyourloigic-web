@@ -55,11 +55,8 @@ describe("direct contact answers", () => {
     "How can I contact your company?",
     "How can I reach your team?",
     "How to connect?",
-    "Connect?",
-    "I want to connect with your team.",
     "How can I get in touch?",
     "Can you share your contact details?",
-    "I want to speak to someone.",
   ];
 
   for (const question of phoneQuestions) {
@@ -143,7 +140,7 @@ describe("direct contact answers", () => {
         },
         complete: async () => stopped("An API connects an application to another system."),
       });
-      assert.equal(retrieved, 1);
+      assert.equal(retrieved, 0);
       assert.equal(answer.reply.includes(companyInfo.phone), false);
       assert.equal(answer.action, "answer_from_knowledge");
     });

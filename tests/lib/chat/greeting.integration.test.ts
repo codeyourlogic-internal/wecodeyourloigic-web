@@ -36,7 +36,7 @@ function stopped(content: string) {
 }
 
 describe("plain greetings", () => {
-  for (const message of ["Hi", "hi!", "Hello", "Hey", "Good morning", "Thanks", "Thank you", "Okay", "Alright", "Bye", "Goodbye"]) {
+  for (const message of ["Hi", "hi!", "Hello", "Hey", "Good morning", "How are you?", "Thanks", "Thank you", "Okay", "Alright", "Bye", "Goodbye"]) {
     it(`answers "${message}" without retrieval or a guessed service`, async () => {
       let retrieved = 0;
       let completed = 0;

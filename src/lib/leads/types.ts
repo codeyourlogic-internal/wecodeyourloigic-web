@@ -14,8 +14,8 @@ export type StoredLead = {
   status: LeadStatus;
   name: string;
   email: string;
-  emailNormalized: string;
-  phone?: string;
+  emailLookup: string;
+  phone: string;
   requirement: string;
   requirementNormalized: string;
   sessionId: string;

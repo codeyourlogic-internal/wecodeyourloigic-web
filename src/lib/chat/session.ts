@@ -5,7 +5,6 @@ import {
   SESSION_MESSAGE_LIMIT,
   type ChatSessionMeta,
 } from "@/lib/chat/contract";
-import { contactFollowUp } from "@/lib/chat/output";
 import {
   activeSessionStore,
   type ReservedSession,
@@ -92,7 +91,7 @@ export function sessionMetadata(used: number): ChatSessionMeta {
 }
 
 export function sessionLimitMessage(): string {
-  return `This chat has reached its limit. ${contactFollowUp()}`;
+  return "This chat has reached its limit. Please share your email address and phone number so our team can contact you.";
 }
 
 export function reserveChatSession(sessionId: string): Promise<ReservedSession> {
@@ -110,4 +109,12 @@ export function rollbackChatSession(input: SessionMutation): Promise<boolean> {
 /** Reads the stored generation. A missing document stays missing and does not change the counter. */
 export function readChatSessionGeneration(sessionId: string): Promise<string | null> {
   return activeSessionStore().readGeneration(sessionId);
+}
+
+export function readChatSessionSnapshot(sessionId: string) {
+  return activeSessionStore().readSnapshot(sessionId);
+}
+
+export function touchChatSession(sessionId: string, generation: string) {
+  return activeSessionStore().touchLastSeen(sessionId, generation);
 }

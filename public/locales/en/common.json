@@ -2169,9 +2169,12 @@
     "leadNotConnected": "Lead delivery is not connected yet. Nothing was sent.",
     "leadNameRequired": "Please enter your name.",
     "leadProjectRequired": "Please describe your project.",
-    "sessionLimit": "This chat has reached its limit. You can connect by email at",
+    "sessionLimit": "This chat has reached its limit. Please share your email address and phone number so our team can contact you.",
+    "sessionLimitEmail": "You can also reach us at",
     "sessionLimitCall": "or call",
     "sessionLimitContact": "Provide your details by clicking Contact Team above.",
+    "restoreFailed": "The previous chat could not be restored. You can keep chatting, or refresh and try again.",
+    "leadReadyResume": "Your contact details are saved for this chat, but delivery is not confirmed. Send your email and phone again if you want to retry.",
     "errors": {
       "invalidJson": "The message could not be read. Please try again.",
       "invalidContentType": "The message could not be sent. Please try again.",

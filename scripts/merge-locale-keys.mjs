@@ -2,8 +2,11 @@
  * Deep-merge missing keys from en/common.json into other locale files.
  * Existing translations are preserved; new English keys are copied as fallback.
  */
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const localesDir = path.join(__dirname, "..", "public", "locales");
 const en = JSON.parse(

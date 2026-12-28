@@ -63,7 +63,6 @@ describe("chatbot regression", () => {
   it("keeps Pinecone and the chat SDK off the browser client and the route file", () => {
     const browserFiles = [
       "src/components/chat/ChatWidget.tsx",
-      "src/components/chat/ChatLeadForm.tsx",
       "src/lib/chat/client.ts",
     ];
     for (const file of browserFiles) {

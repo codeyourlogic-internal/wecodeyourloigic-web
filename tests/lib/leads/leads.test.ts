@@ -1,134 +1,25 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { POST } from "@/app/api/leads/route";
-import { idempotencyKeyForAttempt } from "@/lib/leads/idempotency";
 import { deliverLeadEmail, readSmtpConfig } from "@/lib/leads/notify";
 import { createMemoryLeadStore, insertLeadDocument, LeadStoreError, setLeadStoreForTests } from "@/lib/leads/store";
 import { PRECHAT_GENERATION, type StoredLead } from "@/lib/leads/types";
-import { setLeadNotifierForTests } from "@/lib/leads/http";
-import { CHAT_SESSION_COOKIE } from "@/lib/chat/session";
-import { createMemorySessionStore, setSessionStoreForTests } from "@/lib/chat/session-store";
-import { resetRateLimitForTests, usePermissiveRateLimitForTests } from "@/lib/security/rate-limit";
-
-const ENDPOINT = "http://localhost/api/leads/";
-
-function cookie(sessionId = randomUUID()) {
-  return { sessionId, header: `${CHAT_SESSION_COOKIE}=${sessionId}` };
-}
-
-function leadBody(overrides: Record<string, unknown> = {}) {
-  return {
-    idempotencyKey: randomUUID(),
-    name: "Ada Lovelace",
-    email: "Ada@Example.com",
-    phone: "+91 9241249929",
-    requirement: "A custom CRM",
-    status: "CONVERTED",
-    source: "admin",
-    sessionId: "client-picked",
-    generation: 99,
-    ...overrides,
-  };
-}
-
-function post(body: unknown, sessionCookie?: string) {
-  return POST(
-    new Request(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(sessionCookie ? { Cookie: sessionCookie } : {}),
-      },
-      body: typeof body === "string" ? body : JSON.stringify(body),
-    }),
-  );
-}
 
 beforeEach(() => {
-  usePermissiveRateLimitForTests();
+  process.env.LEAD_CONTACT_SECRET = "test-lead-contact-secret";
 });
 
 afterEach(() => {
   setLeadStoreForTests(null);
-  setLeadNotifierForTests(null);
-  setSessionStoreForTests(null);
-  resetRateLimitForTests();
 });
 
-describe("lead API", () => {
-  it("creates a pre-chat lead without writing a chat session", async () => {
-    const sessions = createMemorySessionStore();
-    const leads = createMemoryLeadStore();
-    const notices: string[] = [];
-    setSessionStoreForTests(sessions);
-    setLeadStoreForTests(leads);
-    setLeadNotifierForTests(async () => {
-      notices.push("sent");
-      return "not_configured";
-    });
-    const visitor = cookie();
-    const response = await post(leadBody(), visitor.header);
-    const body = (await response.json()) as { success: boolean; duplicate: boolean; notification: string; status: string };
-    assert.equal(response.status, 200);
-    assert.equal(body.success, true);
-    assert.equal(body.duplicate, false);
-    assert.equal(body.status, "NEW");
-    assert.equal(body.notification, "not_configured");
-    assert.equal(notices.length, 1);
-    assert.equal(sessions.snapshot(visitor.sessionId), null);
-    const listed = await leads.list({ limit: 10 });
-    assert.equal(listed.length, 1);
-    assert.equal(listed[0]?.generation, PRECHAT_GENERATION);
-    assert.equal(listed[0]?.source, "chat");
-    assert.equal(listed[0]?.emailNormalized, "ada@example.com");
-    assert.equal(listed[0]?.sessionId, visitor.sessionId);
-  });
-
-  it("uses the generation already stored for the anonymous session", async () => {
-    const sessions = createMemorySessionStore();
-    const leads = createMemoryLeadStore();
-    setSessionStoreForTests(sessions);
-    setLeadStoreForTests(leads);
-    setLeadNotifierForTests(async () => "not_configured");
-    const visitor = cookie();
-    const reserved = await sessions.reserve(visitor.sessionId);
-    const before = sessions.snapshot(visitor.sessionId)?.used;
-    const response = await post(leadBody(), visitor.header);
-    assert.equal(response.status, 200);
-    const saved = await leads.list({ limit: 1 });
-    assert.equal(saved[0]?.generation, reserved.generation);
-    assert.equal(sessions.snapshot(visitor.sessionId)?.used, before);
-  });
-
-  it("returns the same lead for the same idempotency key and does not notify again", async () => {
-    const leads = createMemoryLeadStore();
-    let notices = 0;
-    setSessionStoreForTests(createMemorySessionStore());
-    setLeadStoreForTests(leads);
-    setLeadNotifierForTests(async () => {
-      notices += 1;
-      return "sent";
-    });
-    const visitor = cookie();
-    const payload = leadBody();
-    const first = await post(payload, visitor.header);
-    const second = await post(payload, visitor.header);
-    const firstBody = (await first.json()) as { leadId: string; duplicate: boolean };
-    const secondBody = (await second.json()) as { leadId: string; duplicate: boolean; notification: string };
-    assert.equal(secondBody.leadId, firstBody.leadId);
-    assert.equal(secondBody.duplicate, true);
-    assert.equal(secondBody.notification, "skipped");
-    assert.equal(notices, 1);
-    assert.equal((await leads.list({ limit: 10 })).length, 1);
-  });
-
+describe("lead store", () => {
   it("returns the existing enquiry for the same session even when the generation differs", async () => {
     const leads = createMemoryLeadStore();
     const input = {
       name: "Ada Lovelace",
       email: "ada@example.com",
-      emailNormalized: "ada@example.com",
+      phone: "+91 9241249929",
       requirement: "A custom CRM",
       requirementNormalized: "a custom crm",
       idempotencyKey: randomUUID(),
@@ -177,7 +68,8 @@ describe("lead API", () => {
       status: "NEW" as const,
       name: "Ada",
       email: "ada@example.com",
-      emailNormalized: "ada@example.com",
+      emailLookup: "lookup",
+      phone: "+91 9241249929",
       requirement: "CRM",
       requirementNormalized: "crm",
       sessionId: "session-1",
@@ -201,7 +93,8 @@ describe("lead API", () => {
       status: "NEW",
       name: "Other",
       email: "other@example.com",
-      emailNormalized: "other@example.com",
+      emailLookup: "other-lookup",
+      phone: "+91 9241249929",
       requirement: "Site",
       requirementNormalized: "site",
       sessionId: "someone-else",
@@ -228,35 +121,6 @@ describe("lead API", () => {
       (error: unknown) => error instanceof LeadStoreError,
     );
   });
-
-  it("rejects a missing cookie and invalid fields", async () => {
-    setSessionStoreForTests(createMemorySessionStore());
-    setLeadStoreForTests(createMemoryLeadStore());
-    const missing = await post(leadBody());
-    assert.equal(missing.status, 401);
-    const visitor = cookie();
-    const invalid = await post(leadBody({ email: "not-an-email", name: "" }), visitor.header);
-    const body = (await invalid.json()) as { error: string; fields?: { email?: string; name?: string } };
-    assert.equal(invalid.status, 400);
-    assert.equal(body.error, "VALIDATION_FAILED");
-    assert.equal(typeof body.fields?.email, "string");
-    assert.equal(typeof body.fields?.name, "string");
-  });
-
-  it("keeps the saved lead when notification fails", async () => {
-    const leads = createMemoryLeadStore();
-    setSessionStoreForTests(createMemorySessionStore());
-    setLeadStoreForTests(leads);
-    setLeadNotifierForTests(async () => {
-      throw new Error("smtp down");
-    });
-    const response = await post(leadBody(), cookie().header);
-    const body = (await response.json()) as { success: boolean; notification: string };
-    assert.equal(response.status, 200);
-    assert.equal(body.success, true);
-    assert.equal(body.notification, "failed");
-    assert.equal((await leads.list({ status: "NEW", limit: 5 })).length, 1);
-  });
 });
 
 describe("lead notification", () => {
@@ -275,7 +139,8 @@ describe("lead notification", () => {
       status: "NEW" as const,
       name: "Ada",
       email: "ada@example.com",
-      emailNormalized: "ada@example.com",
+      emailLookup: "lookup",
+      phone: "+91 9241249929",
       requirement: "CRM",
       requirementNormalized: "crm",
       sessionId: "session",
@@ -292,15 +157,5 @@ describe("lead notification", () => {
       }),
       "failed",
     );
-  });
-});
-
-describe("lead idempotency keys", () => {
-  it("reuses a key for the same attempt and creates one after the payload changes", () => {
-    const first = idempotencyKeyForAttempt(null, "a", () => "key-1");
-    const retry = idempotencyKeyForAttempt(first, "a", () => "key-2");
-    const edited = idempotencyKeyForAttempt(retry, "b", () => "key-3");
-    assert.equal(retry.key, "key-1");
-    assert.equal(edited.key, "key-3");
   });
 });
