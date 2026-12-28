@@ -1,7 +1,7 @@
 import { JSDOM } from "jsdom";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { afterEach, before, describe, it } from "node:test";
+import { afterEach, before, beforeEach, describe, it } from "node:test";
 import type { ReactElement } from "react";
 import type { Root } from "react-dom/client";
 import { companyInfo } from "@/data/site";
@@ -42,7 +42,6 @@ let act: Act;
 let createElement: CreateElement;
 let createRoot: (container: Element) => Root;
 let ChatWidget: typeof import("@/components/chat/ChatWidget").ChatWidget;
-let ChatLeadForm: typeof import("@/components/chat/ChatLeadForm").ChatLeadForm;
 let FloatingContactButtons: typeof import("@/components/layout/FloatingContactButtons").FloatingContactButtons;
 
 let root: Root | undefined;
@@ -63,8 +62,14 @@ before(async () => {
     i18n.on("initialized", () => resolve());
   });
   ({ ChatWidget } = await import("@/components/chat/ChatWidget"));
-  ({ ChatLeadForm } = await import("@/components/chat/ChatLeadForm"));
   ({ FloatingContactButtons } = await import("@/components/layout/FloatingContactButtons"));
+});
+
+beforeEach(() => {
+  globalThis.fetch = async (input, init) => {
+    if (requestUrl(input).includes("/api/conversations/current")) return conversationRestoreResponse();
+    return originalFetch(input, init);
+  };
 });
 
 afterEach(async () => {
@@ -99,6 +104,41 @@ function byLabel(label: string) {
   return [...document.querySelectorAll("button")].find(
     (button) => button.getAttribute("aria-label") === label || button.textContent?.trim() === label,
   );
+}
+
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
+function isChatPost(input: RequestInfo | URL, init?: RequestInit): boolean {
+  const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+  return method === "POST" && requestUrl(input).includes("/api/chat");
+}
+
+function conversationRestoreResponse(
+  messages: Array<{ id: string; role: "visitor" | "assistant"; text: string }> = [],
+  session?: { used: number; remaining: number; limitReached: boolean },
+  leadPhase: "collecting" | "ready" | "submitted" | null = null,
+): Response {
+  return Response.json({
+    success: true,
+    messages,
+    generation: "generation-1",
+    leadPhase,
+    session: session
+      ? {
+          limit: 20,
+          used: session.used,
+          remaining: session.remaining,
+          limitReached: session.limitReached,
+          ...(session.limitReached
+            ? { contact: { email: companyInfo.email, phone: companyInfo.phone, path: "/contact/" } }
+            : {}),
+        }
+      : { limit: 20, used: 0, remaining: 20, limitReached: false },
+  });
 }
 
 describe("ChatWidget behaviour", () => {
@@ -149,8 +189,9 @@ describe("ChatWidget behaviour", () => {
 
   it("blocks an empty message and shows the assistant reply after a valid send", async () => {
     let calls = 0;
-    globalThis.fetch = async () => {
-      calls += 1;
+    globalThis.fetch = async (input, init) => {
+      if (requestUrl(input).includes("/api/conversations/current")) return conversationRestoreResponse();
+      if (isChatPost(input, init)) calls += 1;
       return Response.json({ success: true, reply: STUB_REPLY });
     };
     await mount(createElement(ChatWidget));
@@ -191,6 +232,142 @@ describe("ChatWidget behaviour", () => {
     assert.equal([...document.querySelectorAll("p")].some((node) => node.textContent === STUB_REPLY), true);
     assert.equal(send.disabled, false);
     assert.equal(input.disabled, false);
+  });
+
+  it("asks for email and phone in the widget after a connect request", async () => {
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url.includes("/api/conversations/current")) {
+        return Response.json({ success: true, messages: [] });
+      }
+      return Response.json({
+        success: true,
+        reply: "Please share your email address and phone number so our team can contact you.",
+      });
+    };
+    await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    const input = document.querySelector("#chat-message");
+    assert.ok(input instanceof view.HTMLTextAreaElement);
+    await act(async () => {
+      setNativeValue(input, "connect");
+    });
+    await act(async () => {
+      byLabel("Send")?.click();
+    });
+    assert.match(document.body.textContent ?? "", /email address and phone number/);
+    assert.equal((document.body.textContent ?? "").includes("could not send"), false);
+    assert.equal(document.querySelector("form#chat-lead-form, #chat-lead-email"), null);
+  });
+
+  it("shows the thank-you message after the widget finishes a pending lead", async () => {
+    const previousKey = process.env.NEXT_PUBLIC_FORM_ACCESS_KEY;
+    process.env.NEXT_PUBLIC_FORM_ACCESS_KEY = "test-form-access-key";
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/conversations/current")) {
+        return Response.json({ success: true, messages: [] });
+      }
+      if (url.includes("web3forms.com")) {
+        return Response.json({ success: true });
+      }
+      if (url.includes("/api/chat/lead")) {
+        return Response.json({
+          success: true,
+          reply: "Thank you. Our team has your email and phone number and will contact you.",
+          lead: { created: true, duplicate: false },
+        });
+      }
+      const payload = JSON.parse(String(init?.body ?? "{}")) as { message?: string };
+      if (payload.message === "connect") {
+        return Response.json({
+          success: true,
+          reply: "Please share your email address and phone number so our team can contact you.",
+        });
+      }
+      if (payload.message?.includes("@")) {
+        return Response.json({ success: true, reply: "Please share your phone number." });
+      }
+      return Response.json({
+        success: true,
+        reply: "Sending your details now.",
+        lead: { created: false, duplicate: false, pending: true },
+      });
+    };
+    try {
+      await mount(createElement(ChatWidget));
+      await act(async () => {
+        byLabel("Open chat")?.click();
+      });
+      const input = document.querySelector("#chat-message");
+      assert.ok(input instanceof view.HTMLTextAreaElement);
+      for (const message of ["connect", "visitor@example.com", "9876543210"]) {
+        await act(async () => {
+          setNativeValue(input, message);
+        });
+        await act(async () => {
+          byLabel("Send")?.click();
+        });
+      }
+      const text = document.body.textContent ?? "";
+      assert.match(text, /Thank you/);
+      assert.equal(text.includes("Sending your details now."), false);
+      assert.equal(text.includes("delivery is not confirmed"), false);
+    } finally {
+      if (previousKey === undefined) delete process.env.NEXT_PUBLIC_FORM_ACCESS_KEY;
+      else process.env.NEXT_PUBLIC_FORM_ACCESS_KEY = previousKey;
+    }
+  });
+
+  it("keeps the retry notice when pending lead delivery fails", async () => {
+    const previousKey = process.env.NEXT_PUBLIC_FORM_ACCESS_KEY;
+    process.env.NEXT_PUBLIC_FORM_ACCESS_KEY = "test-form-access-key";
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/conversations/current")) {
+        return Response.json({ success: true, messages: [] });
+      }
+      if (url.includes("web3forms.com")) {
+        return Response.json({ success: false }, { status: 500 });
+      }
+      const payload = JSON.parse(String(init?.body ?? "{}")) as { message?: string };
+      if (payload.message === "connect") {
+        return Response.json({
+          success: true,
+          reply: "Please share your email address and phone number so our team can contact you.",
+        });
+      }
+      return Response.json({
+        success: true,
+        reply: "Sending your details now.",
+        lead: { created: false, duplicate: false, pending: true },
+      });
+    };
+    try {
+      await mount(createElement(ChatWidget));
+      await act(async () => {
+        byLabel("Open chat")?.click();
+      });
+      const input = document.querySelector("#chat-message");
+      assert.ok(input instanceof view.HTMLTextAreaElement);
+      for (const message of ["connect", "visitor@example.com 9876543210"]) {
+        await act(async () => {
+          setNativeValue(input, message);
+        });
+        await act(async () => {
+          byLabel("Send")?.click();
+        });
+      }
+      const text = document.body.textContent ?? "";
+      assert.match(text, /could not send/);
+      assert.match(text, /delivery is not confirmed/);
+      assert.equal(text.includes("Thank you. Our team has your email"), false);
+    } finally {
+      if (previousKey === undefined) delete process.env.NEXT_PUBLIC_FORM_ACCESS_KEY;
+      else process.env.NEXT_PUBLIC_FORM_ACCESS_KEY = previousKey;
+    }
   });
 
   it("turns a website address in a reply into a link", async () => {
@@ -298,8 +475,11 @@ describe("ChatWidget behaviour", () => {
   it("ignores a second click and a second Enter while the first request is pending", async () => {
     let calls = 0;
     let release: ((response: Response) => void) | undefined;
-    globalThis.fetch = () => {
-      calls += 1;
+    globalThis.fetch = (input, init) => {
+      if (requestUrl(input).includes("/api/conversations/current")) {
+        return Promise.resolve(conversationRestoreResponse());
+      }
+      if (isChatPost(input, init)) calls += 1;
       return new Promise((resolve) => {
         release = resolve;
       });
@@ -390,8 +570,9 @@ describe("ChatWidget behaviour", () => {
 
   it("does not send on Shift+Enter", async () => {
     let calls = 0;
-    globalThis.fetch = async () => {
-      calls += 1;
+    globalThis.fetch = async (input, init) => {
+      if (requestUrl(input).includes("/api/conversations/current")) return conversationRestoreResponse();
+      if (isChatPost(input, init)) calls += 1;
       return Response.json({ success: true, reply: STUB_REPLY });
     };
     await mount(createElement(ChatWidget));
@@ -411,52 +592,102 @@ describe("ChatWidget behaviour", () => {
   });
 });
 
-describe("lead form and surrounding contact controls", () => {
-  it("shows field errors and does not send a valid lead anywhere", async () => {
-    let calls = 0;
-    globalThis.fetch = async () => {
-      calls += 1;
-      return new Response(null, { status: 500 });
-    };
-    const host = await mount(createElement(ChatLeadForm));
-    const form = host.querySelector("form");
-    assert.ok(form);
-    await act(async () => {
-      form.requestSubmit();
-    });
-    assert.equal(host.querySelector("#chat-lead-name-error")?.textContent, "Please enter your name.");
-    assert.equal(host.querySelector("#chat-lead-project-error")?.textContent, "Please describe your project.");
-    assert.equal(calls, 0);
-
-    const name = host.querySelector("#chat-lead-name");
-    const email = host.querySelector("#chat-lead-email");
-    const project = host.querySelector("#chat-lead-project");
-    assert.ok(name instanceof view.HTMLInputElement);
-    assert.ok(email instanceof view.HTMLInputElement);
-    assert.ok(project instanceof view.HTMLTextAreaElement);
-    name.value = "Ada";
-    email.value = "not-an-email";
-    project.value = "A CRM";
-    await act(async () => {
-      form.requestSubmit();
-    });
-    assert.ok(host.querySelector("#chat-lead-email-error"));
-    assert.equal(calls, 0);
-
-    email.value = "ada@example.com";
-    await act(async () => {
-      form.requestSubmit();
-    });
-    assert.equal(host.querySelector("[role='status']")?.textContent, "Lead delivery is not connected yet. Nothing was sent.");
-    assert.equal(calls, 0);
-  });
-
+describe("surrounding contact controls", () => {
   it("keeps the WhatsApp and phone links pointed at the published contact details", async () => {
     const host = await mount(createElement(FloatingContactButtons));
     const whatsapp = host.querySelector("a[href^='https://wa.me/']");
     const phone = host.querySelector("a[href^='tel:']");
     assert.equal(whatsapp?.getAttribute("href"), companyInfo.whatsapp.url);
     assert.equal(phone?.getAttribute("href"), "tel:+919241249929");
+  });
+
+  it("shows official company contact details when a chat response reaches the limit", async () => {
+    globalThis.fetch = async (input) => {
+      if (requestUrl(input).includes("/api/conversations/current")) return conversationRestoreResponse();
+      return Response.json({
+        success: true,
+        reply: "This chat has reached its limit. Please share your email address and phone number so our team can contact you.",
+        session: {
+          limit: 20,
+          used: 20,
+          remaining: 0,
+          limitReached: true,
+          contact: { email: companyInfo.email, phone: companyInfo.phone, path: "/contact/" },
+        },
+      });
+    };
+    const host = await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    const input = document.querySelector("#chat-message");
+    assert.ok(input instanceof view.HTMLTextAreaElement);
+    await act(async () => {
+      setNativeValue(input, "What services do you provide?");
+    });
+    await act(async () => {
+      byLabel("Send")?.click();
+    });
+    const text = document.body.textContent ?? "";
+    assert.match(text, /This chat has reached its limit/);
+    assert.equal(text.includes(companyInfo.email), true);
+    assert.equal(text.includes(companyInfo.phone), true);
+    assert.equal(host.querySelector(`a[href="mailto:${companyInfo.email}"]`)?.textContent, companyInfo.email);
+    assert.equal(
+      host.querySelector(`a[href="tel:${companyInfo.phone.replace(/\s/g, "")}"]`)?.textContent,
+      companyInfo.phone,
+    );
+  });
+
+  it("restores a non-empty transcript, the chat limit, and a ready lead phase", async () => {
+    globalThis.fetch = async (input) => {
+      if (requestUrl(input).includes("/api/conversations/current")) {
+        return conversationRestoreResponse(
+          [
+            { id: "1", role: "visitor", text: "Please contact me" },
+            { id: "2", role: "assistant", text: "Sending your details now." },
+          ],
+          { used: 20, remaining: 0, limitReached: true },
+          "ready",
+        );
+      }
+      return Response.json({ success: true, reply: "unused" });
+    };
+    const host = await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    const text = document.body.textContent ?? "";
+    assert.match(text, /Please contact me/);
+    assert.match(text, /Sending your details now/);
+    assert.match(text, /This chat has reached its limit/);
+    assert.match(text, /delivery is not confirmed/);
+    assert.equal(text.includes(companyInfo.email), true);
+    assert.equal(text.includes(companyInfo.phone), true);
+    assert.equal(host.querySelector(`a[href="mailto:${companyInfo.email}"]`)?.textContent, companyInfo.email);
+    assert.equal(
+      host.querySelector(`a[href="tel:${companyInfo.phone.replace(/\s/g, "")}"]`)?.textContent,
+      companyInfo.phone,
+    );
+    assert.equal(text.includes("Thank you. Our team has your email"), false);
+    const input = document.querySelector("#chat-message");
+    assert.ok(input instanceof view.HTMLTextAreaElement);
+    assert.equal(input.disabled, false);
+  });
+
+  it("shows a recoverable error when conversation restore fails", async () => {
+    globalThis.fetch = async (input) => {
+      if (requestUrl(input).includes("/api/conversations/current")) {
+        return Response.json({ success: false }, { status: 500 });
+      }
+      return Response.json({ success: true, reply: "unused" });
+    };
+    await mount(createElement(ChatWidget));
+    await act(async () => {
+      byLabel("Open chat")?.click();
+    });
+    assert.match(document.body.textContent ?? "", /previous chat could not be restored/);
+    assert.equal(document.body.textContent?.includes("Please contact me"), false);
   });
 
   it("keeps the cookie banner stacked above the chat widget", () => {

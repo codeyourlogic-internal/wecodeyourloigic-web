@@ -163,11 +163,87 @@ describe("conversation persistence", () => {
     const response = await GET(
       new Request(CURRENT, { headers: { Cookie: `${CHAT_SESSION_COOKIE}=${sessionId}` } }),
     );
-    const body = (await response.json()) as { messages: Array<{ text: string }> };
+    const body = (await response.json()) as {
+      messages: Array<{ text: string }>;
+      generation: string | null;
+      leadPhase: string | null;
+      session: { used: number; limitReached: boolean } | null;
+    };
     assert.deepEqual(
       body.messages.map((message) => message.text),
       ["Hello", "Hi"],
     );
+    assert.equal(body.generation, reserved.generation);
+    assert.equal(body.session?.used, 1);
+    assert.equal(body.leadPhase, null);
+    assert.equal(JSON.stringify(body).includes("Secret"), false);
+  });
+
+  it("does not restore previous-generation messages after an idle reset", async () => {
+    const sessions = createMemorySessionStore();
+    const conversations = createMemoryConversationStore();
+    setSessionStoreForTests(sessions);
+    setConversationStoreForTests(conversations);
+    const sessionId = randomUUID();
+    const first = await sessions.reserve(sessionId);
+    await sessions.commit(first);
+    await conversations.persistTurn({
+      sessionId,
+      generation: first.generation,
+      turnId: first.token,
+      visitorText: "Old generation",
+      assistantText: "Old reply",
+    });
+    sessions.expireForTests(sessionId);
+    const expired = await GET(
+      new Request(CURRENT, { headers: { Cookie: `${CHAT_SESSION_COOKIE}=${sessionId}` } }),
+    );
+    const expiredBody = (await expired.json()) as { messages: unknown[]; generation: string | null };
+    assert.deepEqual(expiredBody.messages, []);
+    assert.equal(expiredBody.generation, null);
+
+    const next = await sessions.reserve(sessionId);
+    assert.notEqual(next.generation, first.generation);
+    await conversations.persistTurn({
+      sessionId,
+      generation: next.generation,
+      turnId: next.token,
+      visitorText: "New generation",
+      assistantText: "New reply",
+    });
+    const restored = await GET(
+      new Request(CURRENT, { headers: { Cookie: `${CHAT_SESSION_COOKIE}=${sessionId}` } }),
+    );
+    const restoredBody = (await restored.json()) as { messages: Array<{ text: string }>; generation: string | null };
+    assert.deepEqual(
+      restoredBody.messages.map((message) => message.text),
+      ["New generation", "New reply"],
+    );
+    assert.equal(restoredBody.generation, next.generation);
+    assert.equal(JSON.stringify(restoredBody).includes("Old generation"), false);
+  });
+
+  it("returns a failed history read instead of an empty successful transcript", async () => {
+    const sessions = createMemorySessionStore();
+    setSessionStoreForTests(sessions);
+    const sessionId = randomUUID();
+    await sessions.reserve(sessionId);
+    setConversationStoreForTests({
+      async persistTurn() {},
+      async read() {
+        throw new Error("database unavailable");
+      },
+      async listRecent() {
+        return [];
+      },
+    });
+    const response = await GET(
+      new Request(CURRENT, { headers: { Cookie: `${CHAT_SESSION_COOKIE}=${sessionId}` } }),
+    );
+    assert.equal(response.status, 500);
+    const body = (await response.json()) as { success: boolean; messages?: unknown };
+    assert.equal(body.success, false);
+    assert.equal(body.messages, undefined);
   });
 
   it("still returns the chat answer when conversation persistence fails", async () => {

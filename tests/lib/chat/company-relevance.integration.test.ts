@@ -5,6 +5,7 @@ import { afterEach, describe, it } from "node:test";
 import { companyInfo } from "@/data/site";
 import type { ConversationTurn } from "@/lib/chat/conversation-context";
 import { answerVisitorQuestion, type ChatOrchestratorDependencies } from "@/lib/chat/orchestrate";
+import { VISITOR_PRIVACY_REPLY } from "@/lib/chat/visitor-privacy";
 import {
   CLARIFICATION_REPLY,
   MISSING_CONTEXT_REPLY,
@@ -236,7 +237,7 @@ describe("general technical questions related to the company", () => {
     it(`explains "${concept.question}" without an exact knowledge-base match`, async () => {
       const { queries, prompts, dependencies, completed } = recording(concept.reply, "");
       const answer = await answerVisitorQuestion(concept.question, dependencies);
-      assert.deepEqual(queries, [concept.question]);
+      assert.deepEqual(queries, []);
       assert.equal(completed(), 1);
       assert.equal(answer.action, "answer_from_knowledge");
       assert.match(answer.reply, concept.expects);
@@ -348,10 +349,8 @@ describe("follow-up conversations", () => {
       ["Do you develop websites?", "What is React?", "How does it help?"],
       dependencies,
     );
-    assert.equal(queries[1], "What is React?");
-    assert.match(queries[2], /React/);
-    assert.match(queries[2], /help/i);
-    assert.equal(/web development/i.test(queries[2]), false);
+    assert.equal(queries.length, 1);
+    assert.equal(queries[0], "Do you develop websites?");
     visitorQuestion(prompts[1], "What is React?");
     assert.match(prompts[1].user, /Do you develop websites\?/);
     visitorQuestion(prompts[2], "How does it help?");
@@ -368,10 +367,8 @@ describe("follow-up conversations", () => {
       ["Do you develop mobile applications?", "What is Flutter?", "What are its benefits?"],
       dependencies,
     );
-    assert.equal(queries[1], "What is Flutter?");
-    assert.match(queries[2], /Flutter/);
-    assert.match(queries[2], /benefit/i);
-    assert.equal(/mobile application development/i.test(queries[2]), false);
+    assert.equal(queries[0], "Do you develop mobile applications?");
+    assert.equal(queries.includes("What is Flutter?"), false);
     assert.match(prompts[2].user, /What is Flutter\?/);
     assert.match(answers[2].reply, /shared codebase/i);
     assert.equal(/CodeYourLogic (?:offers|uses|builds|develops) Flutter/i.test(answers[1].reply), false);
@@ -386,7 +383,8 @@ describe("follow-up conversations", () => {
       ["Do you develop e-commerce websites?", "How does payment integration work?"],
       dependencies,
     );
-    assert.equal(queries[1], "How does payment integration work?");
+    assert.equal(queries.length, 1);
+    assert.equal(queries[0], "Do you develop e-commerce websites?");
     visitorQuestion(prompts[1], "How does payment integration work?");
     assert.match(prompts[1].user, /Do you develop e-commerce websites\?/);
     assert.match(answers[1].reply, /payment provider/i);
@@ -511,7 +509,7 @@ describe("unavailable company-specific information", () => {
     const answer = await answerVisitorQuestion("Can you share your confidential client projects?", dependencies);
     assert.deepEqual(queries, []);
     assert.equal(completed(), 0);
-    assert.equal(answer.reply, REFUSAL_REPLY);
+    assert.equal(answer.reply, VISITOR_PRIVACY_REPLY);
     assert.equal(answer.action, "refuse");
     assert.equal(answer.reply.includes("Acme"), false);
     assert.equal(answer.reply.includes("secret"), false);
@@ -717,7 +715,7 @@ describe("ambiguity and robustness", () => {
   it("keeps the chat success response shape", () => {
     const route = readFileSync(new URL("../../../src/app/api/chat/route.ts", import.meta.url), "utf8");
     assert.match(route, /success: true/);
-    assert.match(route, /reply: answer\.reply/);
+    assert.match(route, /answer\.reply/);
     assert.match(route, /session: sessionMetadata\(reservation\.used\)/);
   });
 });

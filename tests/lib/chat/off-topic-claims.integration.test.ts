@@ -161,7 +161,7 @@ describe("company claims after a general explanation", () => {
     const answers = await converse(["What is Flutter?", "Do you use Flutter?"], dependencies);
     assert.match(answers[0].reply, /toolkit/i);
     assert.equal(/we use Flutter/i.test(answers[0].reply), false);
-    assert.equal(queries[1], "Do you use Flutter?");
+    assert.equal(queries[0], "Do you use Flutter?");
     visitorQuestion(prompts[1], "Do you use Flutter?");
     assert.match(prompts[1].user, /not a verified company fact/);
     assert.match(prompts[1].user, /Flutter is a toolkit/);
@@ -241,8 +241,8 @@ describe("company claims after a general explanation", () => {
   it("keeps a benefits follow-up on the CRM subject", async () => {
     const { queries, prompts, dependencies } = recording("A CRM benefit is one place to see leads and follow-ups.");
     const answers = await converse(["What is a CRM?", "What are its benefits?"], dependencies);
-    assert.match(queries[1], /CRM/i);
-    assert.match(queries[1], /benefit/i);
+    assert.match(queries[0], /CRM/i);
+    assert.match(queries[0], /benefit/i);
     visitorQuestion(prompts[1], "What are its benefits?");
     assert.match(answers[1].reply, /leads/i);
     assert.equal(answers[1].action, "answer_from_knowledge");

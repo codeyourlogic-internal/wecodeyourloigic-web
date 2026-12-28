@@ -76,7 +76,7 @@ NEXT_PUBLIC_FORM_ACCESS_KEY=your-web3forms-access-key
 | `OPENAI_CHAT_MODEL` | Yes, for answers | Chat model that writes the visitor reply. Leave blank until the team confirms the GPT model. There is no code default, and an embedding model is rejected. |
 | `MONGODB_URI` | Yes, for the chat session limit | Server-only MongoDB Atlas connection string. Never prefix it with `NEXT_PUBLIC_` and never commit it. |
 | `MONGODB_DB_NAME` | Yes, for the chat session limit | Database name. The approved database is `CodeyouLogic`. The application reads this variable and does not hardcode the name. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `LEAD_NOTIFY_TO` | No | Server-only SMTP settings for a new chat lead. Saving a lead still works when they are blank. Duplicate submissions do not send another message. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `LEAD_NOTIFY_TO` | No | Unused by the live chatbot. Chatbot leads are delivered from the browser with Web3Forms. |
 
 **Notes**
 
@@ -106,7 +106,7 @@ Request flow:
 
 The chat client is created with `maxRetries: 0` and a 20 second timeout. The embedding client uses the same retry and timeout settings. Temperature is left at the provider default until the chat model is confirmed. The live OpenAI and Pinecone clients are created on the first chat request and reused until the server process restarts. The MongoDB client is also reused, with a pool size of one.
 
-`POST /api/leads/` saves a chat enquiry for the anonymous `__Host-cyl_chat` cookie. It does not create a `chat_sessions` document. A visitor who has not chatted yet is stored with generation `0`. A visitor who already has a session keeps that session's generation id. The same idempotency key, or the same normalised email and requirement in that anonymous session, returns the existing lead and does not send another email. A separate lead window limits how many new enquiries one IP or one session can submit. Changing the requirement text does not reset that window. A limited lead is not saved and no email is sent. `GET /api/conversations/current/` reads the current generation's messages and does not spend a chat slot. A committed chat turn is stored after the reservation commits. A rolled-back turn is not stored. There is no admin API.
+When a visitor asks to connect, the chatbot collects an email address and phone number in the conversation. After both details are valid, `POST /api/chat/` checks the lead rate limit, then prepares the lead. The browser sends the original details to Web3Forms with `submitChatLead()`. If that delivery succeeds, the browser calls `POST /api/chat/lead/` and `confirmChatLead()` so the server can save the lead. MongoDB stores only redacted email and phone values, plus an HMAC lookup. The same details in that session are treated as a duplicate and are not delivered again. A lead that hits the IP or session window is not delivered and is not saved. If Web3Forms fails, the visitor is asked to try again and no lead is stored. Chatbot leads do not use SMTP. `GET /api/conversations/current/` reads the current generation's messages and does not spend a chat slot. A committed chat turn is stored after the reservation commits. A rolled-back turn is not stored. There is no admin API.
 
 ### Rate limits
 
@@ -135,15 +135,25 @@ The server log for a chat request is one JSON line with `event`, `outcome`, `sta
 
 ### Retrieval quality
 
-`topK` stays 3. There is no similarity cutoff. Recall@3 and mean reciprocal rank are calculated only for questions that have relevant chunk ids. An empty label is skipped, not scored as a failure.
+`topK` stays 3. There is no similarity cutoff. Precision@3, Recall@3, mean reciprocal rank, and weak-result rate are calculated only for labeled questions that the document can support. A labeled question with no supporting chunks is scored separately: returning any chunk is an irrelevant hit, not a successful retrieval. An unlabeled question is skipped, not scored as a failure.
 
-`src/lib/knowledge/retrieval-labels.template.json` is a template. Its `relevantChunkIds` arrays are empty on purpose. To label them, set `RETRIEVAL_EVAL=1` and run the script below. It prints the ranked chunk ids returned for each question. Copy the ids that actually answer the question into `relevantChunkIds`. Do not invent ids. The script calls the embedding API and Pinecone. It does not call the chat model and it does not send email. It is not part of the test command below.
+Build a local candidate catalog with:
+
+```bash
+npx tsx scripts/review-retrieval-chunks.ts
+```
+
+Add a search phrase to filter the catalog. Copy only chunk ids whose text actually answers the question into `src/lib/knowledge/retrieval-labels.json`. Do not invent ids, and do not treat every retrieved result as relevant.
+
+`src/lib/knowledge/retrieval-labels.template.json` is a template. Its `relevantChunkIds` arrays are empty on purpose. For live retrieval diagnostics, set `RETRIEVAL_EVAL=1` and run the script below. It prints the original question, normalized query, ranked chunk ids, cosine scores, titles, section hints, previews, overlap indicators, source-hash comparison, and index compatibility. The script calls the embedding API and Pinecone with read-only describe, list, and query operations. Default mode does not call the chat model. Neither mode upserts or deletes vectors, changes the index, or sends email. Diagnostic output stays in this script and is not shown to website visitors. It is not part of the test command below.
 
 ```bash
 RETRIEVAL_EVAL=1 npx tsx scripts/evaluate-retrieval.ts
 ```
 
 On Windows PowerShell, set the variable first: `$env:RETRIEVAL_EVAL="1"`. If a retrieval call fails, the script prints the error name and does not print an aggregate score.
+
+Phase 4B measurement uses the same script with `$env:RETRIEVAL_MEASURE="1"`. That mode keeps the raw-question top-3 baseline, then records the live planner `searchQuery`, ranks 1-5 for the missed-fact questions, evaluation-only candidate rewrites, multi-part coverage, and overlap notes. Rank 5 uses the existing maximum candidate count and does not change runtime `topK`. The planner call uses the existing chat model. If that call is unavailable, the script reports the limitation and does not invent a planner query. Candidate rewrites are measurements only. They are not production planner instructions.
 
 Run the chat checks from `wecodeyourloigic-web`. Test files live in `tests/` and still import application code through `@/`.
 
@@ -155,7 +165,7 @@ The session tests use an in-memory store with the same accept, commit, and rollb
 
 ### Known limits
 
-Retrieval quality is not measured until a person fills in real chunk ids. The claim checker looks for concrete unsupported claims. It does not judge paraphrases. Conversation history is stored and is not sent to the model. Google Calendar stays out of scope. There is no streaming response.
+Retrieval evaluation now has a labeled dataset and a read-only scoring script. Those measurements describe the current index. They do not change retrieval behavior. The claim checker looks for concrete unsupported claims. It does not judge paraphrases. Conversation history is stored and is not sent to the model. Google Calendar stays out of scope. There is no streaming response.
 
 ### Deployment variables
 
@@ -165,7 +175,7 @@ Set these on the host before a public deploy. Do not commit the values.
 - `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_EMBEDDING_DIMENSIONS`, `OPENAI_CHAT_MODEL`
 - `PINECONE_API_KEY`, `PINECONE_INDEX`, `PINECONE_NAMESPACE`
 - `RATE_LIMIT_IP_SECRET` (required, at least 16 characters)
-- SMTP and `LEAD_NOTIFY_TO` when lead email should be sent
+- `NEXT_PUBLIC_FORM_ACCESS_KEY` so the browser can deliver chatbot, contact, and careers submissions through Web3Forms
 
 Atlas Network Access must allow the deployed server. A laptop IP does not cover Netlify. Do not open `0.0.0.0/0`. After the variables are saved, redeploy the site. The first chat or lead request creates the `rate_limits` indexes. Do not run the knowledge ingest unless the knowledge document changed.
 

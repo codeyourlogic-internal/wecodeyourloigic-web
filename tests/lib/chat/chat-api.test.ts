@@ -110,9 +110,9 @@ describe("POST /api/chat", () => {
     assert.equal(response.status, 200);
     assert.equal(body.success, true);
     assert.equal(body.reply, TEST_REPLY);
-    assert.equal(body.session?.limit, 30);
+    assert.equal(body.session?.limit, SESSION_MESSAGE_LIMIT);
     assert.equal(body.session?.used, 1);
-    assert.equal(body.session?.remaining, 29);
+    assert.equal(body.session?.remaining, SESSION_MESSAGE_LIMIT - 1);
     assert.equal(body.session?.limitReached, false);
   });
 

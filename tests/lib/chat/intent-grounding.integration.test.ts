@@ -90,7 +90,7 @@ describe("software explanations and off-topic questions", () => {
     it(`explains "${question}" even when no excerpt defines it`, async () => {
       const run = harness("This is a general explanation of the concept.", "");
       const answer = await answerVisitorQuestion(question, run.dependencies);
-      assert.equal(run.queries.length, 1);
+      assert.equal(run.queries.length, 0);
       assert.equal(run.completed, 1);
       assert.equal(answer.action, "answer_from_knowledge");
       assert.equal(answer.reply, "This is a general explanation of the concept.");

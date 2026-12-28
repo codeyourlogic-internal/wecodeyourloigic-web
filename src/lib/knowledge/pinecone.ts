@@ -36,9 +36,15 @@ const MAX_LIST_PAGES = 1000;
 export type VectorIndexClient = Pick<
   Index<KnowledgeMetadata>,
   "upsert" | "query" | "deleteMany" | "listPaginated"
->;
+> & {
+  fetch?: Index<KnowledgeMetadata>["fetch"];
+};
 
-export type KnowledgeVectorClient = KnowledgeWriter & KnowledgeSearcher;
+export type KnowledgeFetcher = {
+  fetchByIds(ids: readonly string[]): Promise<SearchMatch[]>;
+};
+
+export type KnowledgeVectorClient = KnowledgeWriter & KnowledgeSearcher & KnowledgeFetcher;
 
 /**
  * Traditional dense index. The reserved `_values` field selects the Vectors API.
@@ -232,6 +238,18 @@ export function bindVectorIndex(
         });
       } catch (error) {
         throw wrapExternalError(error, "VECTOR_STORE", "Vector search failed");
+      }
+    },
+    async fetchByIds(ids) {
+      if (!index.fetch || ids.length === 0) return [];
+      try {
+        const response = await index.fetch({ ids: [...ids], namespace });
+        return Object.values(response.records ?? {}).flatMap((record): SearchMatch[] => {
+          if (!record?.id) return [];
+          return [{ id: record.id, score: 0, metadata: record.metadata }];
+        });
+      } catch (error) {
+        throw wrapExternalError(error, "VECTOR_STORE", "Vector fetch failed");
       }
     },
   };

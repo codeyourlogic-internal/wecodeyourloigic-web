@@ -321,6 +321,29 @@ describe("multi-turn conversation orchestration", () => {
     assert.equal(prompts[0].user.includes("Previous visitor message"), false);
   });
 
+  it("does not treat a follow-up as standalone when history cannot be loaded", async () => {
+    const failing: ConversationStore = {
+      async persistTurn() {
+        throw new Error("database unavailable");
+      },
+      async read() {
+        throw new Error("database unavailable");
+      },
+      async listRecent() {
+        throw new Error("database unavailable");
+      },
+    };
+    setConversationStoreForTests(failing);
+    const { queries, dependencies } = harness();
+    setChatDependenciesForTests(dependencies);
+    const answer = await answerForRouteDetails("Tell me more.", {
+      sessionId: "session-broken",
+      generation: "generation-broken",
+    });
+    assert.equal(answer.reply, CLARIFICATION_REPLY);
+    assert.deepEqual(queries, []);
+  });
+
   it("does not include the current visitor message twice", async () => {
     const store: ConversationStore = {
       async persistTurn() {},
@@ -446,15 +469,32 @@ describe("multi-turn conversation orchestration", () => {
     assert.match(answers[4].reply, /CRM/i);
   });
 
-  it("calls the contextualizer only for a follow-up and uses its search query", async () => {
+  it("uses the planner search query for a follow-up and not for a self-contained question", async () => {
     const seen: string[] = [];
     let calls = 0;
     const { queries, dependencies } = harness();
-    dependencies.contextualize = async ({ message, history }) => {
+    dependencies.plan = async ({ message, history }) => {
       calls += 1;
       seen.push(message);
-      assert.equal(history.some((turn) => turn.text === "Which technologies do you use?"), false);
-      return { action: "retrieve", query: "Technologies used for mobile application development" };
+      if (message === "Which technologies do you use?") {
+        assert.equal(history.some((turn) => turn.text === "Which technologies do you use?"), false);
+        return {
+          intent: "answer",
+          topicRelation: "continue",
+          subject: "mobile application development",
+          needsKnowledge: true,
+          searchQuery: "Technologies used for mobile application development",
+          confidence: "high",
+        };
+      }
+      return {
+        intent: "answer",
+        topicRelation: "new",
+        subject: "mobile applications",
+        needsKnowledge: true,
+        searchQuery: message,
+        confidence: "high",
+      };
     };
     await answerVisitorQuestion("Do you develop mobile applications?", dependencies, {
       history: [{ role: "visitor", text: "What services do you offer?" }, { role: "assistant", text: "We offer services." }],
@@ -466,16 +506,16 @@ describe("multi-turn conversation orchestration", () => {
         { role: "visitor", text: "Which technologies do you use?" },
       ],
     });
-    assert.equal(calls, 1);
-    assert.deepEqual(seen, ["Which technologies do you use?"]);
+    assert.equal(calls, 2);
+    assert.deepEqual(seen, ["Do you develop mobile applications?", "Which technologies do you use?"]);
     assert.equal(queries[0], "Do you develop mobile applications?");
     assert.equal(queries[1], "Technologies used for mobile application development");
   });
 
-  it("falls back to a local rewrite when contextualization fails", async () => {
+  it("falls back to a local rewrite when the planner fails", async () => {
     const { queries, dependencies } = harness();
-    dependencies.contextualize = async () => {
-      throw new Error("context model failed");
+    dependencies.plan = async () => {
+      throw new Error("planner model failed");
     };
     await answerVisitorQuestion("Tell me more.", dependencies, {
       history: [
@@ -515,9 +555,21 @@ describe("multi-turn conversation orchestration", () => {
     const illustrative = "A possible website can include a product list, a cart, and order management.";
     const { queries, prompts, dependencies } = harness(illustrative);
     let contextCalls = 0;
-    dependencies.contextualize = async () => {
+    dependencies.plan = async ({ message }) => {
       contextCalls += 1;
-      return { action: "clarify" };
+      return {
+        intent: "answer",
+        topicRelation: message === "What services do you offer?" ? "new" : "continue",
+        subject: "the services offered by CodeYourLogic",
+        needsKnowledge: true,
+        searchQuery:
+          message === "What services do you offer?"
+            ? message
+            : message === "Give me an example."
+              ? "An example of the services offered by CodeYourLogic"
+              : "More detail about the services offered by CodeYourLogic",
+        confidence: "high",
+      };
     };
     const { answers, history } = await converse(
       ["What services do you offer?", "Tell me more.", "Give me an example."],
@@ -530,7 +582,7 @@ describe("multi-turn conversation orchestration", () => {
     assert.equal(/mobile|crm|e-commerce/i.test(queries[2]), false);
     assert.equal(answers[2].reply, illustrative);
     assert.notEqual(answers[2].reply, CLARIFICATION_REPLY);
-    assert.equal(contextCalls, 2);
+    assert.equal(contextCalls, 3);
     assert.equal(history[0].text, "What services do you offer?");
     assert.equal(history[2].text, "Tell me more.");
     assert.equal(history[4].text, "Give me an example.");
@@ -558,7 +610,6 @@ describe("multi-turn conversation orchestration", () => {
 
   it("gives a mobile example after a technology follow-up", async () => {
     const { queries, prompts, dependencies } = harness();
-    dependencies.contextualize = async () => ({ action: "clarify" });
     await converse(
       ["Do you develop mobile applications?", "Which technologies do you use?", "Give me an example."],
       dependencies,
@@ -574,7 +625,6 @@ describe("multi-turn conversation orchestration", () => {
 
   it("gives an e-commerce example after a feature follow-up", async () => {
     const { queries, prompts, dependencies } = harness();
-    dependencies.contextualize = async () => ({ action: "clarify" });
     await converse(
       ["I want an e-commerce application.", "What features can it have?", "Give me an example."],
       dependencies,
@@ -590,7 +640,6 @@ describe("multi-turn conversation orchestration", () => {
 
   it("explains a CRM example after a module follow-up", async () => {
     const { queries, prompts, dependencies } = harness();
-    dependencies.contextualize = async () => ({ action: "clarify" });
     await converse(
       ["I want a CRM for my business.", "What modules does it include?", "Explain with an example."],
       dependencies,
@@ -606,7 +655,6 @@ describe("multi-turn conversation orchestration", () => {
 
   it("uses CRM rather than mobile for an example after a topic change", async () => {
     const { queries, prompts, dependencies } = harness();
-    dependencies.contextualize = async () => ({ action: "clarify" });
     await converse(
       ["Do you develop mobile applications?", "Do you also build CRM systems?", "Give me an example."],
       dependencies,
@@ -635,9 +683,16 @@ describe("multi-turn conversation orchestration", () => {
         };
       },
       complete: async () => stopped("We build mobile applications."),
-      contextualize: async () => {
+      plan: async () => {
         contextCalls += 1;
-        return { action: "retrieve", query: "More detail about mobile application development" };
+        return {
+          intent: "clarify",
+          topicRelation: "unknown",
+          subject: null,
+          needsKnowledge: false,
+          searchQuery: null,
+          confidence: "low",
+        };
       },
     }, {
       history: [
@@ -661,11 +716,15 @@ describe("multi-turn conversation orchestration", () => {
     assert.match(queries[3], /example/i);
   });
 
-  it("wires session history and the contextualizer into the live chat path", () => {
+  it("wires session history and the planner into the live chat path", () => {
     const runtime = readFileSync(new URL("../../../src/lib/chat/runtime.ts", import.meta.url), "utf8");
     const route = readFileSync(new URL("../../../src/app/api/chat/route.ts", import.meta.url), "utf8");
-    assert.match(runtime, /contextualizeFollowUp/);
+    assert.match(runtime, /PLANNER_SYSTEM/);
+    assert.match(runtime, /plannerUser/);
+    assert.equal(runtime.includes("contextualizeFollowUp"), false);
+    assert.equal(runtime.includes("classifyIntent"), false);
     assert.match(runtime, /activeConversationStore\(\)\.read/);
     assert.match(route, /generation: reservation\.generation/);
+    assert.match(route, /leadPhase/);
   });
 });

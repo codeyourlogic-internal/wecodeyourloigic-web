@@ -3,10 +3,11 @@ import {
   CONTACT_PATH,
   SESSION_MESSAGE_LIMIT,
   type ChatErrorCode,
+  type ChatLeadResult,
   type ChatSessionMeta,
 } from "@/lib/chat/contract";
 
-export type ChatSuccess = { ok: true; reply: string; session?: ChatSessionMeta };
+export type ChatSuccess = { ok: true; reply: string; session?: ChatSessionMeta; lead?: ChatLeadResult };
 export type ChatFailure = { ok: false; code: ChatErrorCode | "UNKNOWN" };
 export type ChatResult = ChatSuccess | ChatFailure;
 
@@ -48,6 +49,31 @@ function readSession(value: unknown): ChatSessionMeta | undefined {
   return session;
 }
 
+function readLead(value: unknown): ChatLeadResult | undefined {
+  if (!isRecord(value)) return undefined;
+  if (typeof value.created !== "boolean" || typeof value.duplicate !== "boolean") return undefined;
+  return {
+    created: value.created,
+    duplicate: value.duplicate,
+    ...(value.pending === true ? { pending: true } : {}),
+  };
+}
+
+/** Confirms a chatbot lead after the browser delivered it to Web3Forms. */
+export async function confirmChatLead(): Promise<ChatResult> {
+  const response = await fetch("/api/chat/lead/", {
+    method: "POST",
+    headers: { Accept: "application/json" },
+  });
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    return { ok: false, code: "UNKNOWN" };
+  }
+  return readResult(payload, response.ok);
+}
+
 function readResult(value: unknown, responseOk: boolean): ChatResult {
   if (!isRecord(value)) {
     return { ok: false, code: "UNKNOWN" };
@@ -55,7 +81,13 @@ function readResult(value: unknown, responseOk: boolean): ChatResult {
 
   if (responseOk && value.success === true && typeof value.reply === "string") {
     const session = readSession(value.session);
-    return session ? { ok: true, reply: value.reply, session } : { ok: true, reply: value.reply };
+    const lead = readLead(value.lead);
+    return {
+      ok: true,
+      reply: value.reply,
+      ...(session ? { session } : {}),
+      ...(lead ? { lead } : {}),
+    };
   }
 
   if (value.success === false && isChatErrorCode(value.error)) {

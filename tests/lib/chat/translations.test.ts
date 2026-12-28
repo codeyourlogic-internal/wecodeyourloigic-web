@@ -39,6 +39,11 @@ const REQUIRED_CHAT_PATHS = [
   "leadNotConnected",
   "leadNameRequired",
   "leadProjectRequired",
+  "restoreFailed",
+  "leadReadyResume",
+  "sessionLimit",
+  "sessionLimitEmail",
+  "sessionLimitCall",
 ] as const;
 
 function leafPaths(value: unknown, prefix = ""): Map<string, string> {

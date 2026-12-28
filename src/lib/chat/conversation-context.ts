@@ -82,6 +82,22 @@ export function selectConversationHistory(
   return recent;
 }
 
+/** A follow-up that cannot be answered confidently when prior turns failed to load. */
+export function messageNeedsUnavailableHistoryFallback(message: string): boolean {
+  const text = message.trim();
+  if (!text) return false;
+  if (introducesNamedConcept(text)) return false;
+  const words = text.split(/\s+/).length;
+  if (SHORT_FOLLOW_UP.test(text.replace(/[.?!]+$/g, ""))) return true;
+  if (DANGLING.test(text)) return true;
+  if (CONTINUATION.test(text) && words <= 14 && !hasOwnSubject(text)) return true;
+  if (/^(which|what|how|can|could|please|show|give|tell)\b/i.test(text) && words <= 10 && !hasOwnSubject(text)) {
+    return true;
+  }
+  if (words <= 4 && /^(?:connect|callback|call me|contact me|reach out)[.?!]*$/i.test(text)) return true;
+  return false;
+}
+
 export function messageNeedsPriorContext(message: string, history: readonly ConversationTurn[]): boolean {
   if (history.length === 0) return false;
   const text = message.trim();

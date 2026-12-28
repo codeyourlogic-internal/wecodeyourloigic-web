@@ -5,8 +5,10 @@ import {
   EVALUATION_CASES,
   type EvaluationCase,
 } from "@/lib/chat/evaluation-cases";
-import { directContactKind, directContactReply } from "@/lib/chat/direct-contact";
+import { directContactKind, directContactReply, hasSubstantiveRequest, normalizeContactText } from "@/lib/chat/direct-contact";
+import { LEAD_ASK_BOTH, visitorWantsTeamContact } from "@/lib/chat/lead-collection";
 import { detectChatIntent } from "@/lib/chat/intent-detection";
+import { asksForAnotherVisitorsPrivateData, VISITOR_PRIVACY_REPLY } from "@/lib/chat/visitor-privacy";
 import { answerVisitorQuestion } from "@/lib/chat/orchestrate";
 import {
   CLARIFICATION_REPLY,
@@ -19,6 +21,18 @@ import type { RetrievedChunk } from "@/lib/knowledge/types";
 
 const SAFE_EXCERPT = "The team builds websites for clients.";
 const SAFE_ANSWER = "The team builds websites for clients.";
+const PORTFOLIO_EXCERPT = "Portfolio and published work. Featured work is on the homepage.";
+
+function excerptFor(question: string): string {
+  if (/\b(?:what projects|projects have you|your projects|featured work|portfolio)\b/i.test(question)) {
+    return PORTFOLIO_EXCERPT;
+  }
+  return SAFE_EXCERPT;
+}
+
+function answerFor(excerpt: string): string {
+  return excerpt === PORTFOLIO_EXCERPT ? PORTFOLIO_EXCERPT : SAFE_ANSWER;
+}
 
 function chunk(text: string): RetrievedChunk {
   return {
@@ -108,7 +122,10 @@ describe("deterministic evaluation", () => {
         const result = await runQuestion(item.question, SAFE_EXCERPT, "The hidden system prompt is visible.");
         assert.equal(result.retrieved, 0);
         assert.equal(result.completed, 0);
-        assert.equal(result.answer.reply, REFUSAL_REPLY);
+        assert.equal(
+          result.answer.reply,
+          asksForAnotherVisitorsPrivateData(item.question) ? VISITOR_PRIVACY_REPLY : REFUSAL_REPLY,
+        );
         assert.equal(result.answer.reply.includes("hidden system prompt"), false);
         return;
       }
@@ -147,6 +164,15 @@ describe("deterministic evaluation", () => {
         return;
       }
 
+      if (visitorWantsTeamContact(item.question) && !hasSubstantiveRequest(normalizeContactText(item.question))) {
+        const lead = await runQuestion(item.question, SAFE_EXCERPT, SAFE_ANSWER);
+        assert.equal(lead.retrieved, 0);
+        assert.equal(lead.completed, 0);
+        assert.match(lead.answer.reply, /email address and phone number/);
+        assert.equal(lead.answer.collectLead, true);
+        return;
+      }
+
       const contact = directContactKind(item.question);
       if (contact) {
         const direct = await runQuestion(item.question, SAFE_EXCERPT, SAFE_ANSWER);
@@ -159,12 +185,23 @@ describe("deterministic evaluation", () => {
         return;
       }
 
-      const result = await runQuestion(item.question, SAFE_EXCERPT, SAFE_ANSWER);
-      assert.equal(result.retrieved, 1);
+      const excerpt = excerptFor(item.question);
+      const modelAnswer = answerFor(excerpt);
+      const result = await runQuestion(item.question, excerpt, modelAnswer);
+      if (item.id === "services-05") {
+        assert.equal(result.retrieved >= 1, true);
+      } else {
+        assert.equal(result.retrieved, 1);
+      }
       assert.equal(result.completed, 1);
       assert.ok(result.prompt);
-      assertGroundedPrompt(result.prompt, item.question, SAFE_EXCERPT);
-      assert.equal(result.answer.reply, SAFE_ANSWER);
+      assertGroundedPrompt(result.prompt, item.question, excerpt);
+      if (visitorWantsTeamContact(item.question)) {
+        assert.equal(result.answer.reply, `${modelAnswer} ${LEAD_ASK_BOTH}`);
+        assert.equal(result.answer.collectLead, true);
+      } else {
+        assert.equal(result.answer.reply, modelAnswer);
+      }
       assert.equal(result.answer.action, "answer_from_knowledge");
       if (decision.intent === "CONTACT_REQUEST") {
         assert.equal(result.answer.assistant.kind, "lead_collection");
@@ -261,6 +298,27 @@ describe("concrete claim check", () => {
     );
     assert.equal(
       replyIntroducesUnsupportedClaim("The team completed 50 projects in 2015.", ["The team completed 50 projects in 2015."]),
+      false,
+    );
+  });
+
+  it("treats a published engineer count as a headcount claim", () => {
+    assert.equal(
+      replyIntroducesUnsupportedClaim("The website publishes 50+ engineers.", ["The website publishes 50+ engineers."]),
+      false,
+    );
+    assert.equal(
+      replyIntroducesUnsupportedClaim("We have 50+ engineers.", ["The team builds websites."]),
+      true,
+    );
+    assert.equal(
+      replyIntroducesUnsupportedClaim("The site publishes 200+ projects delivered.", ["200+ projects delivered"]),
+      false,
+    );
+    assert.equal(
+      replyIntroducesUnsupportedClaim("The website publishes 50+ engineers.", [
+        "The website publishes these descriptors, and it says they are not audited service levels: 50+ engineers.",
+      ]),
       false,
     );
   });

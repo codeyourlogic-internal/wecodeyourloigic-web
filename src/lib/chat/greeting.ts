@@ -4,7 +4,7 @@ import { contactFollowUp } from "@/lib/chat/output";
 export type ConversationalKind = "greeting" | "thanks" | "ack" | "farewell";
 
 const GREETING =
-  /^(?:hi+|hey+|hello|heya|hiya|yo|greetings|good (?:morning|afternoon|evening)|(?:hi|hello|hey) there)$/;
+  /^(?:hi+|hey+|hello|heya|hiya|yo|greetings|good (?:morning|afternoon|evening)|(?:hi|hello|hey) there|how are you|how are you doing|hows it going|how's it going)$/;
 
 const THANKS = /^(?:thanks|thank you|thankyou|thanks a lot|thank you so much|thx)$/;
 
@@ -57,6 +57,9 @@ export function conversationalReply(kind: ConversationalKind, message: string): 
     return "Hello! How can I help you? Feel free to ask about our services or your project requirements.";
   }
   if (text.startsWith("hey")) return "Hey! How can I help you today?";
+  if (text.startsWith("how are you") || text.includes("going")) {
+    return "I'm here and ready to help. Ask me about our services or your project requirements.";
+  }
   return "Hi! Welcome to CodeYourLogic. How can I help you today?";
 }
 

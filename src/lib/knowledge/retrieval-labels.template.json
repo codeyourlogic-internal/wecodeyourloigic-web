@@ -1,5 +1,5 @@
 {
-  "instructions": "This file is a template. relevantChunkIds is empty on purpose, so these questions are unlabeled and must not be scored as retrieval failures. Query the company-knowledge namespace, copy the chunk ids that actually answer each question into relevantChunkIds, then run RETRIEVAL_EVAL=1 npx tsx scripts/evaluate-retrieval.ts. The script prints ranked ids and does not call the chat model.",
+  "instructions": "This file is a template. relevantChunkIds is empty on purpose, so these questions are unlabeled and must not be scored as retrieval failures. Build a local catalog with npx tsx scripts/review-retrieval-chunks.ts. For live candidates, set RETRIEVAL_EVAL=1 and run npx tsx scripts/evaluate-retrieval.ts. Copy only chunk ids whose text actually answers the question. Do not invent ids, and do not treat every retrieved result as relevant. The live script queries Pinecone and does not call the chat model, upsert vectors, or send email.",
   "cases": [
     {
       "id": "example-services",

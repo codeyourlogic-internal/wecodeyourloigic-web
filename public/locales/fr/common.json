@@ -2169,9 +2169,12 @@
     "leadNotConnected": "L'envoi des prospects n'est pas encore connecté. Rien n'a été envoyé.",
     "leadNameRequired": "Veuillez indiquer votre nom.",
     "leadProjectRequired": "Veuillez décrire votre projet.",
-    "sessionLimit": "Ce chat a atteint sa limite. Vous pouvez nous écrire à",
+    "sessionLimit": "Ce chat a atteint sa limite. Merci d'indiquer votre adresse e-mail et votre numéro de téléphone pour que notre équipe puisse vous contacter.",
+    "sessionLimitEmail": "Vous pouvez aussi nous joindre à",
     "sessionLimitCall": "ou appeler le",
     "sessionLimitContact": "Indiquez vos coordonnées en cliquant sur Contact Team ci-dessus.",
+    "restoreFailed": "La conversation précédente n'a pas pu être restaurée. Vous pouvez continuer à discuter, ou actualiser la page et réessayer.",
+    "leadReadyResume": "Vos coordonnées sont enregistrées pour ce chat, mais l'envoi n'est pas confirmé. Renvoyez votre e-mail et votre téléphone si vous souhaitez réessayer.",
     "errors": {
       "invalidJson": "Le message n'a pas pu être lu. Veuillez réessayer.",
       "invalidContentType": "Le message n'a pas pu être envoyé. Veuillez réessayer.",
